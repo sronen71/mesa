@@ -1,0 +1,51 @@
+--- a/star/private/star_bcyclic.f90
++++ b/star/private/star_bcyclic.f90
+@@ -404,10 +404,10 @@
+                if (ns > 1) then
+                   ! lmat = matmul(lmat0, lprev)
+-                  call my_gemm0_p1(nvar,nvar,nvar,lmat0,nvar,lprev,nvar,lmat,nvar)
++                  call scipy_dgemm('N','N',nvar,nvar,nvar,1d0,lmat0,nvar,lprev,nvar,0d0,lmat,nvar)
+                end if
+             case (1)
+                if (ns < nblk) then
+                   ! umat = matmul(umat0, unext)
+-                  call my_gemm0_p1(nvar,nvar,nvar,umat0,nvar,unext,nvar,umat,nvar)
++                  call scipy_dgemm('N','N',nvar,nvar,nvar,1d0,umat0,nvar,unext,nvar,0d0,umat,nvar)
+                end if
+             case (2)
+@@ -415,12 +415,13 @@
+                   if (ns > 1) then
+                      ! dmat = dmat + matmul(umat0, lnext) + matmul(lmat0,uprev)
+-                     call my_gemm_plus_mm(nvar,nvar,nvar,umat0,lnext,lmat0,uprev,dmat)
++                     call scipy_dgemm('N','N',nvar,nvar,nvar,1d0,umat0,nvar,lnext,nvar,1d0,dmat,nvar)
++                     call scipy_dgemm('N','N',nvar,nvar,nvar,1d0,lmat0,nvar,uprev,nvar,1d0,dmat,nvar)
+                   else
+                      ! dmat = dmat + matmul(umat0, lnext)
+-                     call my_gemm_p1(nvar,nvar,nvar,umat0,nvar,lnext,nvar,dmat,nvar)
++                     call scipy_dgemm('N','N',nvar,nvar,nvar,1d0,umat0,nvar,lnext,nvar,1d0,dmat,nvar)
+                   end if
+                else if (ns > 1) then
+                   ! dmat = dmat + matmul(lmat0,uprev)
+-                  call my_gemm_p1(nvar,nvar,nvar,lmat0,nvar,uprev,nvar,dmat,nvar)
++                  call scipy_dgemm('N','N',nvar,nvar,nvar,1d0,lmat0,nvar,uprev,nvar,1d0,dmat,nvar)
+                end if
+             end select
+@@ -616,5 +617,5 @@
+             call my_getf2_n5(mtxF, ipivot, ierr)
+          else
+-            call my_getf2(nvar, mtxF, nvar, ipivot, ierr)
++            call scipy_dgetrf(nvar,nvar,mtxF,nvar,ipivot,ierr)
+          end if
+
+@@ -838,10 +839,5 @@
+          end if
+
+-         do i=1,nvar
+-            X(1:nvar) => X_mtx(1:nvar,i)
+-            call dense_solve1(s, k, nvar, X, mtx, mtxF, ipivot, .false., &
+-               row_scale_factors, col_scale_factors, equed, ierr)
+-            if (ierr /= 0) return
+-         end do
++         call scipy_dgetrs('N',nvar,nvar,mtxF,nvar,ipivot,X_mtx,nvar,ierr)
+
+          contains
