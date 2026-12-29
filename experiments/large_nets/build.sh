@@ -20,8 +20,7 @@ flags=(-cpp -O2 -ffp-contract=off -fopenmp -ffree-line-length-none)
 gfortran "${flags[@]}" "${includes[@]}" -fno-sign-zero -c star/private/struct_burn_mix.f90
 gfortran "${flags[@]}" "${includes[@]}" -c star/private/star_bcyclic.f90
 cd "$MESA_DIR/star/test_suite/20M_pre_ms_to_core_collapse"
-make -f - compare_bins OUT="$out" BLAS_LIB="$SCIPY_BLAS" "${@:2}" <<'MAKE'
-include Makefile
+make -f Makefile -f - compare_bins OUT="$out" BLAS_LIB="$SCIPY_BLAS" "${@:2}" <<'MAKE'
 .PHONY: compare_bins
 compare_bins: $(OBJS) $(ALL_DEPS)
 	$(EXECUTABLE) -o $(OUT)/baseline $(OUT)/struct_burn_mix.o $(OBJS) $(LIB_DEP_ARGS)
