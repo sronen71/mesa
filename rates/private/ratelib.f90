@@ -232,9 +232,7 @@
                0d0, 0d0, 0d0, &  ! e0, e1, e2
                term)
          end if
-         call rnacre_rev(tf, &  ! a0 T932 exp(-a1/T9)
-            1.63d10, 63.749d0, &  ! a0, a1
-            rev)
+         call rnacre_rev(tf, 1.63d10, 63.749d0, delta_n=1, rev=rev)
          fr    = term
          rr    = rev * term
       end subroutine rate_dpg_nacre
@@ -368,9 +366,7 @@
             0d0, 0d0, &  ! d0, d1
             0d0, 0d0, 0d0, &  ! e0, e1, e2
             term)
-         call rnacre_rev(tf, &  ! a0 T932 exp(-a1/T9)
-            3.392d-10, 149.23d0, &  ! a0, a1
-            rev)
+         call rnacre_rev(tf, 3.392d-10, 149.23d0, delta_n=-1, rev=rev)
          fr    = term
          rr    = rev * term
       end subroutine rate_he3he3_nacre
@@ -418,9 +414,7 @@
             0d0, 0d0, &  ! d0, d1
             0d0, 0d0, 0d0, &  ! e0, e1, e2
             term)
-         call rnacre_rev(tf, &  ! a0 T932 exp(-a1/T9)
-            1.113d10, 18.412d0, &  ! a0, a1
-            rev)
+         call rnacre_rev(tf, 1.113d10, 18.412d0, delta_n=1, rev=rev)
          fr    = term
          rr    = rev * term
       end subroutine rate_he3he4_nacre
@@ -525,9 +519,7 @@
             bb = 3.44d-16*(1 + 0.0158d0*pow(tf% T9,-0.65d0))
          end if
          term = r2abe * rbeac * bb
-         call rnacre_rev(tf, &  ! a0 T932 exp(-a1/T9)
-            2.003d20, 84.415d0, &  ! a0, a1
-            rev)
+         call rnacre_rev(tf, 2.003d20, 84.415d0, delta_n=2, rev=rev)
          fr = term
          rr = rev * term
       end subroutine rate_tripalf_nacre
@@ -651,9 +643,7 @@
             0d0, 0d0, &  ! d0, d1
             9.85d6, 0.576d0, 10.415d0, &  ! e0, e1, e2
             term)
-         call rnacre_rev(tf, &  ! a0 T932 exp(-a1/T9)
-            4.676d0, 201.30d0, &  ! a0, a1
-            rev)
+         call rnacre_rev(tf, 4.676d0, 201.30d0, delta_n=0, rev=rev)
          fr    = term
          rr    = rev * term
       end subroutine rate_li7pa_nacre
@@ -734,9 +724,7 @@
             0d0, 0d0, &  ! d0, d1
             0d0, 0d0, 0d0, &  ! e0, e1, e2
             term)
-         call rnacre_rev(tf, &  ! a0 T932 exp(-a1/T9)
-            1.306d10, 1.594d0, &  ! a0, a1
-            rev)
+         call rnacre_rev(tf, 1.306d10, 1.594d0, delta_n=1, rev=rev)
          fr    = term
          rr    = rev * term
       end subroutine rate_be7pg_nacre
@@ -840,9 +828,7 @@
             4.24d5, 21.62d0, &  ! d0, d1
             0d0, 0d0, 0d0, &  ! e0, e1, e2
             term)
-         call rnacre_rev(tf, &  ! a0 T932 exp(-a1/T9)
-            8.847d9, 22.553d0, &  ! a0, a1
-            rev)
+         call rnacre_rev(tf, 8.847d9, 22.553d0, delta_n=1, rev=rev)
          fr    = term
          rr    = rev * term
       end subroutine rate_c12pg_nacre
@@ -1361,9 +1347,7 @@
             bb  = 1
          end if
          term    = gs * (1 - bb)
-         call rnacre_rev(tf, &  ! a0 T932 exp(-a1/T9)
-            1.190d10, 87.619d0, &  ! a0, a1
-            rev)
+         call rnacre_rev(tf, 1.190d10, 87.619d0, delta_n=1, rev=rev)
          fr    = term
          rr    = rev * term
       end subroutine rate_c13pg_nacre
@@ -1438,9 +1422,7 @@
             0d0, 0d0, &  ! d0, d1
             3.25d5, -1.35d0, 5.926d0, &  ! e0, e1, e2
             term)
-         call rnacre_rev(tf, &  ! a0 T932 exp(-a1/T9)
-            3.571d10, 53.705d0, &  ! a0, a1
-            rev)
+         call rnacre_rev(tf, 3.571d10, 53.705d0, delta_n=1, rev=rev)
          fr    = term
          rr    = rev * term
       end subroutine rate_n13pg_nacre
@@ -1525,9 +1507,7 @@
             0d0, 0d0, &  ! d0, d1
             6.72d3, 0.380d0, 9.530d0, &  ! e0, e1, e2
             term)
-         call rnacre_rev(tf, &  ! a0 T932 exp(-a1/T9)
-            2.699d10, 84.677d0, &  ! a0, a1
-            rev)
+         call rnacre_rev(tf, 2.699d10, 84.677d0, delta_n=1, rev=rev)
          fr    = term
          rr    = rev * term
       end subroutine rate_n14pg_nacre
@@ -1681,9 +1661,7 @@
          bbm1 = 202d0 * exp(-70.348d0*(tf% T9i) - 0.161d0*(tf% T9))
          bb   = 1 + bbm1
          term = aa * bb
-         call rnacre_rev(tf, &  ! a0 T932 exp(-a1/T9)
-            3.037d9, 6.966d0, &  ! a0, a1
-            rev)
+         call rnacre_rev(tf, 3.037d9, 6.966d0, delta_n=1, rev=rev)
          fr   = term
          rr   = rev * term
       end subroutine rate_o16pg_nacre
@@ -1724,9 +1702,7 @@
             616.1d0, 12.200d0, &  ! d0, d1
             0.41d0, 2.966d0, 11.900d0, &  ! e0, e1, e2
             term)
-         call rnacre_rev(tf, &  ! a0 T932 exp(-a1/T9)
-            5.653d10, 54.886d0, &  ! a0, a1
-            rev)
+         call rnacre_rev(tf, 5.653d10, 54.886d0, delta_n=1, rev=rev)
          fr    = term
          rr    = rev * term
       end subroutine rate_o16ag_nacre
@@ -1989,9 +1965,7 @@
             bb  = 1
          end if
          term    = gs * (1 - bb)
-         call rnacre_rev(tf, &  ! a0 T932 exp(-a1/T9)
-            1.660d-1, 46.192d0, &  ! a0, a1
-            rev)
+         call rnacre_rev(tf, 1.660d-1, 46.192d0, delta_n=0, rev=rev)
          fr    = term
          rr    = rev * term
       end subroutine rate_o18pa_nacre
@@ -2124,9 +2098,7 @@
          gs   = gs + dd
          bb   = 0.755d0 * exp(-1.755d0*(tf% T9i) - 0.174d0*(tf% T9))
          term = gs * (1 + bb)
-         call rnacre_rev(tf, &  ! a0 T932 exp(-a1/T9)
-            6.538d-1, 94.154d0, &  ! a0, a1
-            rev)
+         call rnacre_rev(tf, 6.538d-1, 94.154d0, delta_n=0, rev=rev)
          fr    = term
          rr    = rev * term
       end subroutine rate_f19pa_nacre
@@ -3654,11 +3626,30 @@
       end subroutine rnacre
 
 
-      subroutine rnacre_rev(tf, a0, a1, rev)  ! a0 T932 exp(-a1/T9)
+      subroutine rnacre_rev(tf, a0, a1, delta_n, rev)
+         ! NACRE (Angulo et al. 1999, equations 40-43 and analytic fits).
+         ! delta_n counts incoming minus outgoing nuclei in the direct
+         ! reaction. Photons do not count. Symmetry factors in the flux
+         ! are handled independently by net_derivs.
          real(dp), intent(in) :: a0, a1
+         integer, intent(in) :: delta_n
          real(dp), intent(out) :: rev
-         type (T_Factors) :: tf
-         rev    = a0 * (tf% T932) * exp(-a1*(tf% T9i))
+         type (T_Factors), intent(in) :: tf
+         real(dp) :: factor
+         select case (delta_n)
+         case (-1)
+            factor = tf% T9i32
+         case (0)
+            factor = 1d0
+         case (1)
+            factor = tf% T932
+         case (2)
+            factor = tf% T93
+         case default
+            call mesa_error(__FILE__,__LINE__,'unsupported NACRE particle count')
+            return
+         end select
+         rev = a0 * factor * exp(-a1*tf% T9i)
       end subroutine rnacre_rev
 
 

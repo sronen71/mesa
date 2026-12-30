@@ -272,6 +272,64 @@ contains
 
    end subroutine do_test_rate_table
 
+   subroutine check_unscreened_rates()
+      type(Screen_Info) :: sc
+      real(dp) :: factor, dT, dRho, temperature
+      real(dp), parameter :: log_temperatures(*) = [9d0, 5d0]
+      integer :: i, ierr
+
+      do i = 1, size(log_temperatures)
+         ! A previous zone's state must not determine the low-T cutoff.
+         sc% logT = log_temperatures(3-i)
+         temperature = exp10(log_temperatures(i))
+         call screen_set_context(sc, temperature, 1d6, log_temperatures(i), 6d0, &
+            1d0, 1d0, 1d0, no_screening, 1, [1d0], [1d0])
+         ierr = -1
+         call screen_pair(sc, 1d0, 1d0, 1d0, 1d0, no_screening, &
+            0d0, 0d0, 0d0, 0d0, 0d0, 0d0, 6d0, factor, dT, dRho, ierr)
+         if (ierr /= 0 .or. factor /= merge(1d0, 0d0, i == 1) .or. dT /= 0d0 .or. dRho /= 0d0) &
+            call mesa_error(__FILE__, __LINE__, 'unscreened temperature cutoff')
+      end do
+   end subroutine check_unscreened_rates
+
+   subroutine check_nacre_ratios()
+      use ratelib, only: rate_he3he3_nacre, rate_tripalf_nacre, rate_li7pa_nacre, &
+                         rate_o18pa_nacre, rate_f19pa_nacre, rate_c12pg_nacre
+      type(T_Factors), target :: data
+      type(T_Factors), pointer :: tf
+      real(dp), parameter :: temperatures(*) = [0.5d0, 2d0, 4d0]
+      real(dp) :: t9, temp, fr, rr
+      integer :: i
+
+      ! Use temperatures on both sides of 1 GK. All powers coincide at 1 GK.
+      tf => data
+      do i = 1, size(temperatures)
+         t9 = temperatures(i)
+         temp = t9*1d9
+         call eval_tfactors(tf, log10(temp), temp)
+         call rate_he3he3_nacre(tf, temp, fr, rr)
+         call check('he3he3', 3.392d-10*t9**(-1.5d0)*exp(-149.23d0/t9))
+         call rate_tripalf_nacre(tf, temp, fr, rr)
+         call check('tripalf', 2.003d20*t9**3*exp(-84.415d0/t9))
+         call rate_li7pa_nacre(tf, temp, fr, rr)
+         call check('li7pa', 4.676d0*exp(-201.30d0/t9))
+         call rate_o18pa_nacre(tf, temp, fr, rr)
+         call check('o18pa', 1.660d-1*exp(-46.192d0/t9))
+         call rate_f19pa_nacre(tf, temp, fr, rr)
+         call check('f19pa', 6.538d-1*exp(-94.154d0/t9))
+         call rate_c12pg_nacre(tf, temp, fr, rr)
+         call check('c12pg', 8.847d9*t9**1.5d0*exp(-22.553d0/t9))
+      end do
+   contains
+      subroutine check(name, expected)
+         character(*), intent(in) :: name
+         real(dp), intent(in) :: expected
+         if (fr > 0d0 .and. abs(rr-fr*expected) <= 1d-12*fr*expected) return
+         write (*, *) name, t9, fr, rr, expected
+         call mesa_error(__FILE__, __LINE__, 'NACRE reverse rate ratio')
+      end subroutine check
+   end subroutine check_nacre_ratios
+
    subroutine do_test_reverse_coefficients
       use chem_def, only: nuclide_data
       use const_def, only: pi, kB=>boltzm, NA=>avo, hbar
@@ -451,6 +509,8 @@ program test_rates
    call do_test_FL_epsnuc_3alf()
    call do_test_rate_table
    call do_test_reverse_coefficients()
+   call check_unscreened_rates()
+   call check_nacre_ratios()
 
    call teardown
 

@@ -25,7 +25,8 @@
 
       implicit none
 
-      integer, parameter :: cache_version = 4
+      ! Version 5 corrects the temperature powers in NACRE reverse rates.
+      integer, parameter :: cache_version = 5
 
 
       contains

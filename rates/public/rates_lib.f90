@@ -827,6 +827,7 @@
          real(dp), intent(out) :: scordd  ! partial wrt density
          integer, intent(out) :: ierr
 
+         ierr = 0
          if(sc% logT < low_logT_lim ) then
             scor = 0d0
             scordt=0d0
@@ -834,7 +835,11 @@
             return
          end if
 
-         if(screening_mode == other_screening) then
+         if (screening_mode == no_screening .or. sc% zbar == 0d0) then
+            scor = 1d0
+            scordt = 0d0
+            scordd = 0d0
+         else if(screening_mode == other_screening) then
             call rates_other_screening(sc, z1, z2, a1, a2, scor, scordt, scordd, ierr)
          else if (screening_mode == extended_screening) then
             call fxt_screen5( &
@@ -844,8 +849,6 @@
             call eval_salpeter_screening(sc, z1, z2, scor, scordt, scordd, ierr)
          else if (screening_mode == chugunov_screening) then
             call eval_screen_chugunov(sc, z1, z2, a1, a2, scor, scordt, scordd, ierr)
-         else if (screening_mode == no_screening) then
-            scor = 1; scordt = 0; scordd = 0
          else
             ierr = -1
             write(*,*) 'screen_pair: unknown value for screening_mode', screening_mode

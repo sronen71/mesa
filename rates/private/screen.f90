@@ -52,8 +52,8 @@
 
          include 'formats'
 
-         if (screening_mode == no_screening .or. zbar == 0d0) return
-
+         ! screen_pair applies the temperature cutoff even with no screening.
+         ! Always supply the state used by that check.
          sc% temp  = temp
          sc% den   = den
          sc% logT  = logT
@@ -61,6 +61,8 @@
          sc% zbar  = zbar
          sc% abar  = abar
          sc% z2bar = z2bar
+
+         if (screening_mode == no_screening .or. zbar == 0d0) return
 
          ! get the info that depends only on temp, den, and overall composition
 
