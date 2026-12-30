@@ -39,9 +39,6 @@
             s, nvar, skip_global_corr_coeff_limit, &
             gold_tolerances_level, tol_max_correction, tol_correction_norm, &
             convergence_failure, ierr)
-         use alloc, only: non_crit_get_quad_array, non_crit_return_quad_array
-         use utils_lib, only: realloc_if_needed_1, quad_realloc_if_needed_1, fill_with_NaNs
-
          type (star_info), pointer :: s
          ! the primary variables
          integer, intent(in) :: nvar  ! number of variables per zone
@@ -67,22 +64,28 @@
          logical, intent(out) :: convergence_failure
          integer, intent(out) :: ierr  ! 0 means okay.
 
-         integer :: ldAF, neqns
+         integer :: neqns
+         integer(i8) :: length
 
          include 'formats'
 
          ierr = 0
 
          neqns = nvar*s% nz
-         ldAF = 3*nvar
-
-         call realloc_if_needed_1(s% AF1,ldAF*neqns,(ldAF+2)*200,ierr)
-         if (ierr /= 0) return
-
-         if (s% fill_arrays_with_NaNs) call fill_with_NaNs(s% AF1)
+         ! The old solver reserved AF1 without using it and allocated three
+         ! more arrays of the same total length. Reuse AF1 for the actual
+         ! blocks, retaining some room for the next remesh.
+         length = 3_i8*nvar*neqns
+         if (associated(s% AF1)) then
+            if (size(s% AF1,kind=i8) < length) deallocate(s% AF1)
+         end if
+         if (.not. associated(s% AF1)) then
+            allocate(s% AF1(length + length/8), stat=ierr)
+            if (ierr /= 0) return
+         end if
 
          call do_solver( &
-            s, nvar, s% AF1, ldAF, neqns, skip_global_corr_coeff_limit, &
+            s, nvar, s% AF1, neqns, skip_global_corr_coeff_limit, &
             gold_tolerances_level, tol_max_correction, tol_correction_norm, &
             convergence_failure, ierr)
 
@@ -90,16 +93,16 @@
 
 
       subroutine do_solver( &
-            s, nvar, AF1, ldAF, neq, skip_global_corr_coeff_limit, &
+            s, nvar, AF1, neq, skip_global_corr_coeff_limit, &
             gold_tolerances_level, tol_max_correction, tol_correction_norm, &
             convergence_failure, ierr)
 
          type (star_info), pointer :: s
 
-         integer, intent(in) :: nvar, ldAF, neq
+         integer, intent(in) :: nvar, neq
          logical, intent(in) :: skip_global_corr_coeff_limit
 
-         real(dp), pointer, dimension(:) :: AF1  ! =(ldAF, neq)
+         real(dp), pointer, dimension(:) :: AF1
 
          ! controls
          integer, intent(in) :: gold_tolerances_level
@@ -118,6 +121,7 @@
          real(dp), dimension(:,:), pointer :: rhs=>null()
          integer, dimension(:), pointer :: ipiv1=>null()
          real(dp), dimension(:,:), pointer :: ddx=>null(), xder=>null()
+         real(dp), allocatable :: last_direction(:)
 
          integer, dimension(:), pointer :: ipiv_blk1=>null()
          character (len=s%nz) :: equed1
@@ -151,7 +155,9 @@
 
          real(dp), pointer, dimension(:) :: equ1=>null()
          real(dp), pointer, dimension(:,:) :: equ=>null()  ! (nvar,nz)
-         real(dp), pointer, dimension(:,:) :: AF=>null()  ! (ldAF,neq)
+         real(dp), allocatable, target :: net_base(:,:)
+         logical :: eligible, reduced, deferred, have_base, linearized, disable_trial, mix_first, mixed
+         real(dp) :: residual_fraction
          real(dp), pointer, dimension(:,:) :: band=>null()  ! (band_ldab,neq)
          real(dp), pointer, dimension(:,:,:) :: ublk=>null(), dblk=>null(), lblk=>null()  ! (nvar,nvar,nz)
          real(dp), dimension(:,:,:), pointer :: lblkF=>null(), dblkF=>null(), ublkF=>null()  ! (nvar,nvar,nz)
@@ -164,6 +170,7 @@
          contains
 
          subroutine do_solver_work
+            use other_after_solver_setmatrix, only: default_other_after_solver_setmatrix
             integer :: i_lnT, k_max_dlnT
             real(dp) :: max_dlnT, dlnT_limit
             include 'formats'
@@ -171,8 +178,6 @@
             err_msg = ''
 
             nz = s% nz
-
-            AF(1:ldAF,1:neq) => AF1(1:ldAF*neq)
 
             tol_msg(1) = 'avg corr'
             tol_msg(2) = 'max corr '
@@ -239,6 +244,39 @@
                iter_for_resid_tol3 = s% iter_for_resid_tol3
             end if
 
+            ! A user callback or a derivative test may read the entire
+            ! matrix. Such callers always get the standard full assembly.
+            eligible = s% solver_inexact_chemistry .and. s% op_split_burn .and. &
+               s% doing_struct_burn_mix .and. s% do_burn .and. s% hydro_matrix_solver == 'block_schur' .and. &
+               nvar == s% nvar_hydro + s% species .and. s% nvar_hydro > 0 .and. &
+               .not. (s% use_DGESVX_in_bcyclic .or. s% solver_test_partials_k > 0 .or. &
+               s% solver_test_net_partials .or. s% solver_test_eos_partials .or. s% solver_test_kap_partials .or. &
+               s% solver_test_atm_partials .or. s% solver_check_everything .or. s% use_other_solver_monitor .or. &
+               s% use_other_net_derivs .or. s% use_other_net_get .or. s% use_other_screening .or. &
+               s% use_other_rate_get .or. s% use_other_split_burn .or. s% use_other_energy .or. &
+               s% use_other_energy_implicit .or. s% use_other_momentum .or. s% use_other_momentum_implicit .or. &
+               s% RSP_flag) .and. associated(s% other_after_solver_setmatrix, default_other_after_solver_setmatrix)
+            ! A split-enabled inlist may cover the whole stellar lifetime.
+            ! Keep the fully coupled Newton solve until some zone actually
+            ! participates in the split burn, including an off-centre shell.
+            if (eligible) eligible = any(s% T_start(:nz) >= s% op_split_burn_min_T)
+            ! sizequ omits selected structural equations in some inlists.
+            ! Convert its mean to a sum divided by nvar*nz for the trial
+            ! check. All composition rows must be included in either case.
+            residual_fraction = real(nvar - &
+               merge(1,0,s% convergence_ignore_equL_residuals .and. s% i_equL > 0) - &
+               merge(1,0,s% convergence_ignore_alpha_RTI_residuals .and. s% i_dalpha_RTI_dt > 0),dp)/nvar
+            reduced = .false.
+            mixed = .false.
+            ! Use a mixed first direction only on a full Newton step. A
+            ! backtracking line search needs the complete abundance columns.
+            mix_first = eligible .and. s% solver_linearize_net .and. s% do_mix .and. &
+               min_corr_coeff == 1d0 .and. s% solver_itermin_until_reduce_min_corr_coeff >= 1
+            deferred = .false.
+            linearized = .false.
+            have_base = .false.
+            disable_trial = .false.
+            if (eligible .and. s% solver_linearize_net) allocate(net_base(5 + 2*s% species,nz))
             call pointers(ierr)
             if (ierr /= 0) then
                return
@@ -438,7 +476,11 @@
                if (min_corr_coeff < 1d0) then
                   ! compute gradient of f = equ<dot>jacobian
                   ! NOTE: NOT jacobian<dot>equ
-                  call block_multiply_xa(nvar, nz, lblk1, dblk1, ublk1, equ1, grad_f1)
+                  if (reduced) then
+                     call hydro_gradient(s% nvar_hydro)
+                  else
+                     call block_multiply_xa(nvar, nz, lblk1, dblk1, ublk1, equ1, grad_f1)
+                  end if
 
                   slope = eval_slope(nvar, nz, grad_f, soln)
                   if (is_bad_num(slope) .or. slope > 0d0) then  ! a very bad sign
@@ -456,6 +498,7 @@
 
                end if
 
+               if (s% solver_aitken_damping) call predict_damping()
                f = 0d0
                call adjust_correction( &
                   min_corr_coeff, correction_factor, grad_f1, f, slope, coeff, err_msg, ierr)
@@ -472,55 +515,72 @@
                   tiny_corr_cnt = tiny_corr_cnt + 1
                end if
 
-               ! check the residuals for the equations
+               check_residual: do
+                  ! check the residuals for the equations
 
-               call sizequ(s, nvar, residual_norm, max_residual, max_resid_k, max_resid_j, ierr)
-               if (ierr /= 0) then
-                  call oops('sizequ returned ierr')
-                  exit iter_loop
-               end if
-
-               if (is_bad_num(residual_norm)) then
-                  call oops('residual_norm is a bad number (NaN or Infinity)')
-                  if (s% stop_for_bad_nums) then
-                     write(*,1) 'residual_norm', residual_norm
-                     call mesa_error(__FILE__,__LINE__,'solver')
+                  call sizequ(s, nvar, residual_norm, max_residual, max_resid_k, max_resid_j, ierr)
+                  if (ierr /= 0) then
+                     call oops('sizequ returned ierr')
+                     exit iter_loop
                   end if
-                  exit iter_loop
-               end if
 
-               if (is_bad_num(max_residual)) then
-                  call oops('max_residual is a bad number (NaN or Infinity)')
-                  if (s% stop_for_bad_nums) then
-                     write(*,1) 'max_residual', max_residual
-                     call mesa_error(__FILE__,__LINE__,'solver')
+                  if (is_bad_num(residual_norm)) then
+                     call oops('residual_norm is a bad number (NaN or Infinity)')
+                     if (s% stop_for_bad_nums) then
+                        write(*,1) 'residual_norm', residual_norm
+                        call mesa_error(__FILE__,__LINE__,'solver')
+                     end if
+                     exit iter_loop
                   end if
-                  exit iter_loop
-               end if
 
-               residual_norm = abs(residual_norm)
-               max_residual = abs(max_residual)
-               s% residual_norm = residual_norm
-               s% max_residual = max_residual
+                  if (is_bad_num(max_residual)) then
+                     call oops('max_residual is a bad number (NaN or Infinity)')
+                     if (s% stop_for_bad_nums) then
+                        write(*,1) 'max_residual', max_residual
+                        call mesa_error(__FILE__,__LINE__,'solver')
+                     end if
+                     exit iter_loop
+                  end if
+
+                  residual_norm = abs(residual_norm)
+                  max_residual = abs(max_residual)
+                  s% residual_norm = residual_norm
+                  s% max_residual = max_residual
+
+                  disabled_resid_tests = &
+                     tol_max_residual > 1d2 .and. tol_residual_norm > 1d2
+                  pass_resid_tests = &
+                     .not. disabled_resid_tests .and. &
+                     max_residual <= tol_max_residual .and. &
+                     residual_norm <= tol_residual_norm
+                  pass_corr_tests_without_coeff = &
+                     max_abs_correction <= tol_max_correction .and. &
+                     correction_norm <= tol_correction_norm
+                  pass_corr_tests_with_coeff = &
+                     max_abs_correction <= tol_max_correction*coeff .and. &
+                     correction_norm <= tol_correction_norm*coeff
+
+                  passed_tol_tests = &
+                     (pass_resid_tests .and. pass_corr_tests_with_coeff) .or. &
+                     (disabled_resid_tests .and. pass_corr_tests_without_coeff)
+
+                  if (.not. linearized) exit check_residual
+                  if (.not. passed_tol_tests .and. iter < max_tries .and. &
+                        max_residual <= max_resid_min*s% max_resid_jump_limit .and. &
+                        residual_norm <= resid_norm_min*s% resid_norm_jump_limit) exit check_residual
+                  ! A trial source is never allowed to certify convergence.
+                  call do_equations(ierr, full_net=.true.)
+                  if (ierr /= 0) then
+                     call oops('network residual check')
+                     exit iter_loop
+                  end if
+                  disable_trial = .true.
+               end do check_residual
+               ! Keep MESA's jump safeguard even if the preceding minimum
+               ! was seen in a reduced iteration. Recheck a jump with the
+               ! full network above before requesting a retry.
                resid_norm_min = min(residual_norm, resid_norm_min)
                max_resid_min = min(max_residual, max_resid_min)
-
-               disabled_resid_tests = &
-                  tol_max_residual > 1d2 .and. tol_residual_norm > 1d2
-               pass_resid_tests = &
-                  .not. disabled_resid_tests .and. &
-                  max_residual <= tol_max_residual .and. &
-                  residual_norm <= tol_residual_norm
-               pass_corr_tests_without_coeff = &
-                  max_abs_correction <= tol_max_correction .and. &
-                  correction_norm <= tol_correction_norm
-               pass_corr_tests_with_coeff = &
-                  max_abs_correction <= tol_max_correction*coeff .and. &
-                  correction_norm <= tol_correction_norm*coeff
-
-               passed_tol_tests = &
-                  (pass_resid_tests .and. pass_corr_tests_with_coeff) .or. &
-                  (disabled_resid_tests .and. pass_corr_tests_without_coeff)
 
                if (.not. passed_tol_tests) then
 
@@ -599,6 +659,7 @@
                   force_iter_value = force_another_iteration(s, iter, s% solver_itermin)
                   if (force_iter_value > 0) then
                      passed_tol_tests = .false.  ! force another
+                     if (allocated(last_direction)) deallocate(last_direction)
                      tiny_corr_cnt = 0  ! reset the counter
                      corr_norm_min = 1d99
                      resid_norm_min = 1d99
@@ -725,12 +786,35 @@
          end subroutine oops
 
 
-         subroutine do_equations(ierr)
+         subroutine do_equations(ierr, full_net)
             integer, intent(out) :: ierr
+            logical, optional, intent(in) :: full_net
+            integer :: n
             call prepare_solver_matrix(nvar, xder, ierr)
             if (ierr /= 0) return
+
+            deferred = eligible .and. (s% solver_iter > 0 .or. mix_first)
+            linearized = (reduced .or. mixed) .and. deferred .and. have_base .and. .not. disable_trial
+            if (present(full_net)) then
+               if (full_net) linearized = .false.
+            end if
+            s% defer_chem_derivatives = deferred
+            if (linearized) s% solver_net_anchor => net_base
             call eval_equations(s, nvar, ierr)
+            nullify(s% solver_net_anchor)
+            s% defer_chem_derivatives = .false.
             if (ierr /= 0) return
+            if (deferred .and. allocated(net_base) .and. .not. linearized) then
+               n = s% species
+               net_base(1,:) = s% lnT(:nz)
+               net_base(2,:) = s% lnd(:nz)
+               net_base(3,:) = s% T(:nz)
+               net_base(4,:) = s% rho(:nz)
+               net_base(5,:) = s% eps_nuc(:nz)
+               net_base(6:5+n,:) = s% xa(:n,:nz)
+               net_base(6+n:,:) = s% dxdt_nuc(:n,:nz)
+               have_base = .true.
+            end if
             call s% other_after_solver_setmatrix(s% id, ierr)
          end subroutine do_equations
 
@@ -748,6 +832,75 @@
             s% dblk(1:nvar,1:nvar,1:nz) => dblk1
             s% lblk(1:nvar,1:nvar,1:nz) => lblk1
          end subroutine prepare_solver_matrix
+
+
+         subroutine predict_damping()
+            ! For two Newton directions p and q separated by a step w*p,
+            ! minimize ||p + (alpha/w)*(q-p)||. Use the resulting Aitken
+            ! coefficient only for reversals. The usual line search then
+            ! evaluates the full residual and can shorten the trial further.
+            real(dp) :: p2, pq, q2, limit, proposal
+
+            if (min_corr_coeff >= 1d0 .or. correction_factor <= min_corr_coeff) then
+               if (allocated(last_direction)) deallocate(last_direction)
+               return
+            end if
+            if (allocated(last_direction)) then
+               limit = sqrt(huge(1d0)/(8d0*neq))
+               if (maxval(abs(soln1)) < limit .and. maxval(abs(last_direction)) < limit) then
+                  pq = dot_product(last_direction,soln1)
+                  if (pq < 0d0) then
+                     p2 = dot_product(last_direction,last_direction)
+                     q2 = dot_product(soln1,soln1)
+                     proposal = coeff*(p2-pq)/(p2-2d0*pq+q2)
+                     correction_factor = min(correction_factor, max(min_corr_coeff,proposal))
+                  end if
+               end if
+            else
+               allocate(last_direction(neq))
+            end if
+            last_direction = soln1
+         end subroutine predict_damping
+
+
+         subroutine predict_luminosity(step)
+            use const_def, only: ln10
+            use solver_mlt, only: predict_gradient
+            real(dp), intent(in) :: step
+            integer :: il, k
+            real(dp) :: rad, scale, predicted, delta
+            logical :: changed
+
+            il = s% i_lum
+            if (il <= 0 .or. s% i_equL <= 0 .or. .not. s% op_split_burn .or. .not. s% do_burn) return
+            if (.not. s% doing_struct_burn_mix .or. s% solver_test_partials_k > 0) return
+            if (s% use_other_mlt_results .or. s% use_other_gradr_factor .or. s% do_starspots .or. &
+                s% RSP_flag .or. s% RSP2_flag) return
+            select case (s% MLT_option)
+            case ('Cox','Henyey','ML1','ML2','Mihalas')
+               continue
+            case default
+               return
+            end select
+            do k=2,nz
+               if (s% T_start(k) < s% op_split_burn_min_T) cycle
+               ! The envelope option is inactive above its temperature
+               ! limit. Use the same local test as set_superad_reduction.
+               if (s% use_superad_reduction) then
+                  if (s% lnT_start(k)/ln10 < s% superad_reduction_max_logT) cycle
+                  if (s% superad_reduction_factor(k) > 1d0) cycle
+               end if
+               rad = s% gradr(k)
+               if (s% L(k) <= 0 .or. rad <= 0 .or. s% mlt_Gamma(k) <= 0) cycle
+               if (s% gradT(k) /= s% mlt_gradT(k)) cycle
+               ! Only when the radiative gradient is proportional to L.
+               scale = rad/s% L(k)
+               if (abs(s% gradr_ad(k)%d1Array(i_L_00)-scale) > sqrt(epsilon(1d0))*scale) cycle
+               delta = step*s% x_scale(il,k)*soln(il,k)*scale
+               call predict_gradient(rad, s% gradL(k), s% Y_face(k), s% mlt_Gamma(k), delta, predicted, changed)
+               if (changed) s% solver_dx(il,k) = predicted/scale - s% xh_start(il,k)
+            end do
+         end subroutine predict_luminosity
 
 
          subroutine adjust_correction( &
@@ -829,6 +982,10 @@
                s% solver_adjust_iter = iter
 
                call apply_coeff(nvar, nz, dxsave, soln, coeff, skip_eval_f)
+               ! Only for the full Newton step without backtracking. The
+               ! unshortened correction norm remains conservative, and the
+               ! changed state must pass every residual check below.
+               if (s% solver_mlt_predictor .and. skip_eval_f) call predict_luminosity(coeff)
 
                call do_equations(ierr)
                if (ierr /= 0) then
@@ -1011,6 +1168,7 @@
 
 
          logical function solve_equ()
+            use star_block_solver, only: block_solve, try_hydro_step, try_mixing_step
             use star_utils, only: start_time, update_time
             use rsp_def, only: NV, MAX_NZN
             integer ::  i, ierr
@@ -1041,9 +1199,51 @@
             end if
 
             select case (trim(s% hydro_matrix_solver))
-            case ('bcyclic')
-               call factor_bcyclic_mtx(ierr)
-               if (ierr == 0) call solve_bcyclic_mtx(ierr)
+            case ('bcyclic','block_schur')
+               ! Keep the original blocks and RHS intact for line searches and fallback.
+               ierr = -1
+               if (s% hydro_matrix_solver == 'block_schur' .and. .not. s% use_DGESVX_in_bcyclic .and. &
+                     nvar > s% nvar_hydro) then
+                  reduced = .false.
+                  mixed = .false.
+                  if (deferred .and. s% solver_iter == 1 .and. mix_first) then
+                     call try_mixing_step(nvar, nz, s% nvar_hydro, lblk, dblk, ublk, B, soln, &
+                        s% residual_weight, s% x_scale, s% dt, s% min_chem_eqn_scale, &
+                        s% d_dxdt_mix_dxm1, s% d_dxdt_mix_dx00, s% d_dxdt_mix_dxp1, s% d_dxdt_nuc_dx, &
+                        s% T_start(:nz) < s% op_split_burn_min_T, min(0.5d0*abs(max_residual),tol_max_residual), &
+                        min(0.5d0*abs(residual_norm),tol_residual_norm)*residual_fraction, mixed)
+                  else if (deferred) then
+                     call try_hydro_step(nvar, nz, s% nvar_hydro, lblk, dblk, ublk, B, soln, &
+                        s% residual_weight, max_residual, residual_norm*residual_fraction, tol_max_residual, &
+                        tol_residual_norm*residual_fraction, reduced)
+                  end if
+                  if (reduced .or. mixed) then
+                     ierr = 0
+                  else
+                     if (linearized) then
+                        disable_trial = .true.
+                        call do_equations(ierr, full_net=.true.)
+                        if (ierr /= 0) then
+                           solve_equ = .false.
+                           return
+                        end if
+                        b1 = -equ1
+                     end if
+                     if (deferred) then
+                        call complete_columns(s% nvar_hydro, ierr)
+                        if (ierr /= 0) then
+                           solve_equ = .false.
+                           return
+                        end if
+                     end if
+                     call block_solve(nvar, nz, s% nvar_hydro, lblk, dblk, ublk, B, soln, lblkF, dblkF, ublkF, ierr)
+                  end if
+                  if (ierr /= 0) write(*,2) 'block_schur falling back to bcyclic', ierr
+               end if
+               if (ierr /= 0) then
+                  call factor_bcyclic_mtx(ierr)
+                  if (ierr == 0) call solve_bcyclic_mtx(ierr)
+               end if
             case ('banded')
                call solve_banded_mtx(ierr)
             case default
@@ -1072,6 +1272,43 @@
 
          end function solve_equ
 
+
+         subroutine complete_columns(h, stat)
+            use hydro_chem_eqns, only: do1_chem_eqns
+            integer, intent(in) :: h
+            integer, intent(out) :: stat
+            integer :: k, e
+            stat = 0
+            !$omp parallel do private(e) reduction(max:stat)
+            do k = 1, nz
+               lblk(h+1:,:,k) = 0d0
+               dblk(h+1:,:,k) = 0d0
+               ublk(h+1:,:,k) = 0d0
+               call do1_chem_eqns(s, k, nvar, e)
+               stat = max(stat, abs(e))
+            end do
+            !$omp end parallel do
+            deferred = .false.
+         end subroutine complete_columns
+
+         subroutine hydro_gradient(h)
+            ! Only the first h components of J^T F enter the line search
+            ! when the chemical components of the direction vanish.
+            integer, intent(in) :: h
+            integer :: k, j
+            real(dp) :: f
+            !$omp parallel do private(j,f)
+            do k = 1, nz
+               do j = 1, h
+                  f = dot_product(dblk(:,j,k), equ(:,k))
+                  if (k > 1) f = f + dot_product(ublk(:,j,k-1), equ(:,k-1))
+                  if (k < nz) f = f + dot_product(lblk(:,j,k+1), equ(:,k+1))
+                  grad_f(j,k) = f
+               end do
+               grad_f(h+1:,k) = 0d0
+            end do
+            !$omp end parallel do
+         end subroutine hydro_gradient
 
          subroutine factor_bcyclic_mtx(ierr)
             use star_bcyclic, only: bcyclic_factor
@@ -1902,10 +2139,12 @@
             integer, intent(out) :: ierr
 
             integer :: i
+            integer(i8) :: block_size
 
             ierr = 0
 
             i = 1
+            block_size = int(nvar,i8)*neq
 
             if(allocated(s% equ1)) then
                if(size(s% equ1,dim=1) /= neq) then
@@ -1930,9 +2169,9 @@
             allocate(ddx(1:nvar,1:nz))
             allocate(row_scale_factors1(1:neq))
             allocate(col_scale_factors1(1:neq))
-            allocate(save_ublk1(1:nvar*neq))
-            allocate(save_dblk1(1:nvar*neq))
-            allocate(save_lblk1(1:nvar*neq))
+            if (s% use_DGESVX_in_bcyclic) then
+               allocate(save_ublk1(1:block_size), save_dblk1(1:block_size), save_lblk1(1:block_size))
+            end if
 
             band_kl = 2*nvar
             band_ku = 2*nvar
@@ -1953,9 +2192,9 @@
                call fill_with_NaNs_2D(ddx)
                call fill_with_NaNs(row_scale_factors1)
                call fill_with_NaNs(col_scale_factors1)
-               call fill_with_NaNs(save_ublk1)
-               call fill_with_NaNs(save_dblk1)
-               call fill_with_NaNs(save_lblk1)
+               if (associated(save_ublk1)) call fill_with_NaNs(save_ublk1)
+               if (associated(save_dblk1)) call fill_with_NaNs(save_dblk1)
+               if (associated(save_lblk1)) call fill_with_NaNs(save_lblk1)
                if (associated(band1)) call fill_with_NaNs(band1)
             end if
 
@@ -1970,17 +2209,19 @@
 
             ipiv_blk1(1:neq) => ipiv1(1:neq)
 
-            allocate(ublk1(1:nvar*neq),dblk1(1:nvar*neq),lblk1(1:nvar*neq))
+            ublk1 => AF1(1:block_size)
+            dblk1 => AF1(1+block_size:2*block_size)
+            lblk1 => AF1(1+2*block_size:3*block_size)
 
-            lblk(1:nvar,1:nvar,1:nz) => lblk1(1:nvar*neq)
-            dblk(1:nvar,1:nvar,1:nz) => dblk1(1:nvar*neq)
-            ublk(1:nvar,1:nvar,1:nz) => ublk1(1:nvar*neq)
+            lblk(1:nvar,1:nvar,1:nz) => lblk1(1:block_size)
+            dblk(1:nvar,1:nvar,1:nz) => dblk1(1:block_size)
+            ublk(1:nvar,1:nvar,1:nz) => ublk1(1:block_size)
 
-            allocate(ublkF1(1:nvar*neq),dblkF1(1:nvar*neq),lblkF1(1:nvar*neq))
+            allocate(ublkF1(1:block_size),dblkF1(1:block_size),lblkF1(1:block_size))
 
-            lblkF(1:nvar,1:nvar,1:nz) => lblkF1(1:nvar*neq)
-            dblkF(1:nvar,1:nvar,1:nz) => dblkF1(1:nvar*neq)
-            ublkF(1:nvar,1:nvar,1:nz) => ublkF1(1:nvar*neq)
+            lblkF(1:nvar,1:nvar,1:nz) => lblkF1(1:block_size)
+            dblkF(1:nvar,1:nvar,1:nz) => dblkF1(1:block_size)
+            ublkF(1:nvar,1:nvar,1:nz) => ublkF1(1:block_size)
 
             if (s% fill_arrays_with_NaNs) then
                call fill_with_NaNs(lblk1)
@@ -1996,8 +2237,7 @@
          subroutine cleanup()
 
             if(associated(dxsave1)) deallocate(dxsave1)
-            if(associated(ddxsave)) deallocate(ddxsave)
-            if(associated(ddxsave)) deallocate(ddxsave)
+            if(associated(ddxsave1)) deallocate(ddxsave1)
             if(associated(B1)) deallocate(B1)
             if(associated(soln1)) deallocate(soln1)
             if(associated(grad_f1)) deallocate(grad_f1)
@@ -2012,15 +2252,14 @@
             if(associated(band1)) deallocate(band1)
             if(associated(ipiv1)) deallocate(ipiv1)
 
-            if(associated(ublk1)) deallocate(ublk1)
-            if(associated(dblk1)) deallocate(dblk1)
-            if(associated(lblk1)) deallocate(lblk1)
+            nullify(s% ublk, s% dblk, s% lblk, s% solver_net_anchor)
+            s% defer_chem_derivatives = .false.
             if(associated(ublkF1)) deallocate(ublkF1)
             if(associated(dblkF1)) deallocate(dblkF1)
             if(associated(lblkF1)) deallocate(lblkF1)
 
 
-            nullify(equ, equ1, dxsave1,dxsave, ddxsave, B1, &
+            nullify(equ, equ1, dxsave1,dxsave, ddxsave, ddxsave1, B1, &
                      soln1, grad_f1, rhs, xder, ddx, row_scale_factors1,&
                      col_scale_factors1, save_ublk1, save_dblk1, save_lblk1, band1,&
                      B, soln, grad_f,ipiv1, ublk1, dblk1, lblk1, ublkF1,dblkF1, lblkF1, band)

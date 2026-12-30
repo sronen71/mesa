@@ -160,9 +160,25 @@
 
 !$OMP PARALLEL DO PRIVATE(op_err,k) SCHEDULE(dynamic,2)
          do k = nzlo, nzhi
-            s% dblk(:,:,k) = 0
-            s% ublk(:,:,k) = 0
-            s% lblk(:,:,k) = 0
+            ! Leave the chemistry-chemistry submatrix untouched only when
+            ! its columns cannot be used until a full assembly is requested.
+            if (s% defer_chem_derivatives) then
+               s% dblk(:,:s% nvar_hydro,k) = 0
+               s% ublk(:,:s% nvar_hydro,k) = 0
+               s% lblk(:,:s% nvar_hydro,k) = 0
+               ! An unlinearized trial can fall back by completing just
+               ! the chemistry rows. A linearized trial must reassemble
+               ! all rows before a full solve, so no X columns are needed.
+               if (.not. associated(s% solver_net_anchor)) then
+                  s% dblk(:s% nvar_hydro,s% nvar_hydro+1:,k) = 0
+                  s% ublk(:s% nvar_hydro,s% nvar_hydro+1:,k) = 0
+                  s% lblk(:s% nvar_hydro,s% nvar_hydro+1:,k) = 0
+               end if
+            else
+               s% dblk(:,:,k) = 0
+               s% ublk(:,:,k) = 0
+               s% lblk(:,:,k) = 0
+            end if
 
             op_err = 0
             if (do_dlnd_dt) then

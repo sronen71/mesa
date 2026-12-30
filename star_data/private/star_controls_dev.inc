@@ -52,6 +52,9 @@
          logical :: op_split_burn_precheck
          logical :: op_split_burn_fast
          logical :: op_split_burn_conservative
+         logical :: solver_mlt_predictor
+         logical :: solver_aitken_damping
+         logical :: solver_inexact_chemistry, solver_linearize_net
 
       ! WD phase separation
 

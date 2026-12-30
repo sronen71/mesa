@@ -1009,7 +1009,10 @@
          ! lblk(i,j,k) = dequ(i,k)/dx(j,k-1)
          ! ublk(i,j,k) = dequ(i,k)/dx(j,k+1)
 
-         real(dp), pointer, dimension(:) :: AF1=>null() ! for factored jacobian
+         real(dp), pointer, dimension(:) :: AF1=>null() ! contiguous lower, diagonal and upper blocks
+         ! Borrowed only during an inexact Newton residual evaluation.
+         logical :: defer_chem_derivatives = .false.
+         real(dp), pointer :: solver_net_anchor(:,:) => null()
          ! Borrowed only during one call of star_evolve_step, before Newton.
          real(dp), pointer :: split_net_inputs(:,:) => null()
          integer :: split_net_nz = 0

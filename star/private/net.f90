@@ -168,6 +168,11 @@
                   end if
                   s% split_net_inputs(:,k) = key
                end if
+               if (associated(s% solver_net_anchor)) then
+                  if (s% T_start(k) < s% op_split_burn_min_T) then
+                     if (trial_network(k)) cycle
+                  end if
+               end if
                call do1_net(s, k, s% species, &
                   s% num_reactions, &
                   check_op_split_burn, op_err)
@@ -185,6 +190,38 @@
             end do
          end if
          if (s% doing_timing) call update_time(s, time0, total, s% time_nonburn_net)
+
+      contains
+
+         logical function trial_network(k)
+            ! On the first mixed direction only, move the trial source by
+            ! J_X dX at fixed T and density. The following structural solves
+            ! keep that composition fixed. Any further composition change
+            ! requires a fresh network. Convergence always uses a fresh network.
+            integer, intent(in) :: k
+            integer :: n
+            real(dp), pointer :: a(:)
+            real(dp) :: dx(s% species)
+            n = s% species
+            a => s% solver_net_anchor(:,k)
+            trial_network = all(s% xa(1:n,k) == a(6:5+n))
+            if (.not. trial_network .and. s% solver_iter == 1 .and. a(6) >= 0d0) then
+               dx = s% xa(1:n,k) - a(6:5+n)
+               a(5) = a(5) + dot_product(s% d_epsnuc_dx(:n,k),dx)
+               a(6+n:) = a(6+n:) + matmul(s% d_dxdt_nuc_dx(:n,:n,k),dx)
+               a(6:5+n) = s% xa(1:n,k)
+               trial_network = .true.
+            end if
+            if (trial_network) then
+               s% eps_nuc(k) = a(5) + s% d_epsnuc_dlnT(k)*(s% lnT(k) - a(1)) + &
+                  s% d_epsnuc_dlnd(k)*(s% lnd(k) - a(2))
+               s% dxdt_nuc(1:n,k) = a(6+n:) + s% d_dxdt_nuc_dT(1:n,k)*(s% T(k) - a(3)) + &
+                  s% d_dxdt_nuc_drho(1:n,k)*(s% rho(k) - a(4))
+            else
+               ! do1_net will replace the derivatives in this zone.
+               a(6) = -huge(1d0)
+            end if
+         end function trial_network
 
       end subroutine do_net
 

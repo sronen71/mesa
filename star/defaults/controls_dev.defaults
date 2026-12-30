@@ -27,8 +27,13 @@
       ! Hydro matrix solver options
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~
       ! hydro_matrix_solver selects the mesa-star hydro matrix solve.
-      ! Options are 'bcyclic' for the existing block cyclic reduction solver
-      ! and 'banded' for an RSP-like DGBTRF/DGBTRS banded solve.
+      ! 'bcyclic' selects the standard block cyclic reduction solver.
+      ! 'banded' uses an RSP-like DGBTRF/DGBTRS banded solve.
+      ! 'block_schur' eliminates local abundance equations where possible
+      ! and uses double precision BLAS and LAPACK for the remaining blocks.
+      ! Use a thread-safe BLAS with one BLAS thread per OpenMP worker.
+      ! A failed factorization or residual check falls back to 'bcyclic'.
+      ! DGESVX and structure-only solves always use the original path.
       !
       ! ::
 
@@ -181,6 +186,52 @@
 
     phase_separation_no_diffusion = .false.
 
+
+      ! solver_mlt_predictor
+      ! ~~~~~~~~~~~~~~~~~~~~
+      !
+      ! In hot split zones, a luminosity correction may cross into the
+      ! radiative branch of MLT where the gradient is much more sensitive.
+      ! Invert the local flux law at fixed thermodynamic inputs for a trial
+      ! luminosity. Re-evaluate the coupled equations at the trial state.
+      ! This does not change the MLT law, tolerances or rejection limits.
+      !
+      ! ::
+
+    solver_mlt_predictor = .false.
+
+      ! solver_aitken_damping
+      ! ~~~~~~~~~~~~~~~~~~~~~
+      !
+      ! If successive scaled Newton corrections point in opposite directions,
+      ! estimate an initial line search coefficient by vector Aitken relaxation.
+      ! Keep the existing coefficient bounds and convergence tolerances.
+      ! No history is shared across solves. Experimental.
+      !
+      ! ::
+
+    solver_aitken_damping = .false.
+
+      ! solver_inexact_chemistry
+      ! ~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      ! With block_schur and at least one zone using split burning, try a
+      ! structural correction after the first iteration. Require contraction
+      ! and the current residual tolerances on omitted chemical equations.
+      ! Reassemble and solve all columns when either check fails.
+
+    solver_inexact_chemistry = .false.
+
+      ! solver_linearize_net
+      ! ~~~~~~~~~~~~~~~~~~~~
+      !
+      ! On a full first correction, try a diffusion and destruction solve
+      ! checked against the complete linearized chemistry. Use the last
+      ! reaction derivatives for trial residuals in unsplit zones. Later
+      ! reduced directions hold composition fixed. Always refresh the full
+      ! network before convergence. Requires solver_inexact_chemistry.
+
+    solver_linearize_net = .false.
 
 ! split burn
 ! ==========

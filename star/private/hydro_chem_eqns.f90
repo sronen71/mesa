@@ -150,19 +150,27 @@
 !$OMP end critical (star_chem_eqns_bad_num)
             end if
 
-            call e00(s, i, i, k, nvar, -1d0/eqn_scale/s% dt)
+            ! A structural direction has zero abundance increments. Retain
+            ! all rows and every derivative that acts on that direction.
+            if (.not. s% defer_chem_derivatives) then
+               call e00(s, i, i, k, nvar, -1d0/eqn_scale/s% dt)
+            end if
 
             ! all the rest are jacobian terms for dxdt_expected/eqn_scale
 
             if (s% do_burn) then
 
-               do jj=1,species
-                  ii = s% nvar_hydro+jj
-                  dxdt_expected_dxa = s% d_dxdt_nuc_dx(j,jj,k)
-                  dequ = dxdt_expected_dxa/eqn_scale
-                  if (checking) call check_dequ(dequ,'d_dxdt_nuc_dx')
-                  call e00(s, i, ii, k, nvar, dxdt_factor*dequ)
-               end do
+               if (.not. s% defer_chem_derivatives) then
+                  do jj=1,species
+                     ii = s% nvar_hydro+jj
+                     dxdt_expected_dxa = s% d_dxdt_nuc_dx(j,jj,k)
+                     ! e00 discards exact zeros. Avoid the division and call for absent reactions.
+                     if (dxdt_expected_dxa == 0d0 .and. .not. checking) cycle
+                     dequ = dxdt_expected_dxa/eqn_scale
+                     if (checking) call check_dequ(dequ,'d_dxdt_nuc_dx')
+                     call e00(s, i, ii, k, nvar, dxdt_factor*dequ)
+                  end do
+               end if
 
                dequ_dlnd = s% d_dxdt_nuc_drho(j,k)*s% rho(k)/eqn_scale
                call e00(s, i, s% i_lnd, k, nvar, dxdt_factor*dequ_dlnd)
@@ -172,7 +180,7 @@
 
             end if
 
-            if (s% do_mix) then
+            if (s% do_mix .and. .not. s% defer_chem_derivatives) then
 
                dxdt_expected_dxa = d_dxdt_mix_dx00
                dequ = dxdt_expected_dxa/eqn_scale
