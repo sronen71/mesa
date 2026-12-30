@@ -1,6 +1,6 @@
 # Resolving massive-star evolution with fewer CPU-hours
 
-[Current whole-run estimates and validation](PROGRESS.md) · [Stock MESA bug log](BUGS.md) · [Build and reproduction instructions](acceleration/REPRODUCE.md)
+[Current whole-run estimates and validation](PROGRESS.md) · [Plan coverage and follow-up experiments](acceleration/exploration/README.md) · [Stock MESA bug log](BUGS.md) · [Build and reproduction instructions](acceleration/REPRODUCE.md)
 
 ## Proposed order of work
 
