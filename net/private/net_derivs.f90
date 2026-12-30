@@ -1078,7 +1078,7 @@
          type (Net_Info) :: n
          integer, intent(in) :: i, num_reactions
          real(qp), intent(inout) :: dydt(:,:)
-         real(qp), intent(out) :: eps_nuc_MeV(num_rvs)
+         real(qp), intent(inout) :: eps_nuc_MeV(num_rvs)
          real(dp), intent(in) :: eta, ye, temp, den, abar, zbar, rate_factors(:)
          integer, pointer, intent(in) :: rtab(:), itab(:)
          logical, pointer :: deriv_flgs(:)
@@ -1329,13 +1329,23 @@
             end if
 
             if (num_reaction_inputs == 3) then
-               ! we assume that the 3rd kind of input is just "along for the ride"
-               ! e.g., some compound reactions such as r34_pp2 are in this category.
-               dr3 = 0
                idr3 = i3
                if (i3 == 0) then
                   write(*,*) trim(reaction_Name(ir))
                   call mesa_error(__FILE__,__LINE__,'get1_derivs: itab(in3) = 0')
+               end if
+               ! A true three-body rate (e.g. n + p + he4 -> li6) carries
+               ! rho**2 and all three molar abundances. Effective two-body
+               ! reactions such as r34_pp2 only consume the third species
+               ! in the net stoichiometry. Form derivatives without dividing
+               ! by an abundance, which may vanish.
+               dr3 = 0d0
+               if (reaction_ye_rho_exponents(2,ir) == 2 .and. reaction_ye_rho_exponents(1,ir) == 0 .and. &
+                   cin1 == 1 .and. cin2 == 1 .and. cin3 == 1) then
+                  dr3 = r
+                  r = r*n% y(i3)
+                  dr1 = dr1*n% y(i3)
+                  dr2 = dr2*n% y(i3)
                end if
             end if
 
@@ -1675,7 +1685,7 @@
          type (Net_Info) :: n
          integer, intent(in) :: i, num_reactions
          real(qp), intent(inout) :: dydt(:,:)
-         real(qp), intent(out) :: eps_nuc_MeV(num_rvs)
+         real(qp), intent(inout) :: eps_nuc_MeV(num_rvs)
          real(dp), intent(in) :: eta, ye, temp, den, abar, zbar, rate_factors(:)
          integer, pointer, intent(in) :: rtab(:), itab(:)
          logical, pointer :: deriv_flgs(:)

@@ -1,0 +1,13 @@
+! Isolate genuine three-body, identical-particle and effective two-body rates.
+add_isos(neut, h1, he3, he4, li6, li7, c12, n14, o16)
+add_reactions(
+   r_neut_h1_he4_to_li6
+   r_li6_to_neut_h1_he4
+   r_h1_h1_he4_to_he3_he3
+   r_he3_he3_to_h1_h1_he4
+   r_li7_pa_he4
+   r_he4_ap_li7
+   rc12_to_n14
+   r_c12_ag_o16
+   r_o16_ga_c12
+)

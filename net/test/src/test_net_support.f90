@@ -227,6 +227,101 @@ contains
       call test_net_setup(new_net_file)
    end subroutine change_net
 
+   subroutine check_reactants()
+      ! Isolate each flux, including its composition derivatives. At zero
+      ! alpha abundance the Li6 flux vanishes but its alpha derivative does not.
+      use chem_lib, only: basic_composition_info
+      integer :: neutron, p, alpha, carbon, li6, li7, nitrogen, he3, i, j, ir, info, trial, power
+      real(dp), parameter :: temp = 3d9
+      real(dp), parameter :: xa(*) = [0d0, 1d-7, 0.4d0]
+      real(dp) :: rho, previous(4)
+      real(dp), pointer :: factors(:)
+      real(dp), target :: scale(num_reactions)
+      real(dp) :: flux, k, xh, xhe, mc, total, heat, drho, dt, cats(num_categories)
+      type(net_info) :: n
+      neutron = net_iso(ineut)
+      p = net_iso(ih1)
+      alpha = net_iso(ihe4)
+      he3 = net_iso(ihe3)
+      carbon = net_iso(ic12)
+      li6 = net_iso(ili6)
+      li7 = net_iso(ili7)
+      nitrogen = net_iso(in14)
+      factors => scale
+      do trial = 1, size(xa)+1
+         rho = merge(2d6, 1d6, trial > size(xa))
+         xin = 0d0
+         xin(neutron) = 0.01d0
+         xin(p) = 0.09d0
+         xin(alpha) = xa(min(trial, size(xa)))
+         xin(carbon) = 1d0 - sum(xin)
+         call basic_composition_info(species, chem_id, xin, xh, xhe, z, abar, zbar, z2bar, z53bar, ye, mc, total)
+         do i = 1, 4
+            select case (i)
+            case (1)
+               ir = get_rates_reaction_id('r_neut_h1_he4_to_li6')
+            case (2)
+               ir = ir_he4_ap_li7
+            case (3)
+               ir = irc12_to_n14
+            case (4)
+               ir = ir_h1_h1_he4_to_he3_he3
+            end select
+            if (ir < 1) call mesa_error(__FILE__, __LINE__, 'unknown test reaction')
+            j = reaction_table(ir)
+            if (j < 1) call mesa_error(__FILE__, __LINE__, 'missing test reaction')
+            scale = 0d0
+            scale(j) = 1d0
+            call net_get(net_handle, .false., n, species, num_reactions, xin, temp, log10(temp), rho, log10(rho), &
+                         abar, zbar, z2bar, ye, 0d0, 0d0, 0d0, factors, 0d0, std_reaction_Qs, std_reaction_neuQs, &
+                         heat, drho, dt, d_eps_nuc_dx, dxdt, d_dxdt_dRho, d_dxdt_dT, d_dxdt_dx, no_screening, &
+                         cats, eps_neu_total, info)
+            if (info /= 0) call mesa_error(__FILE__, __LINE__, 'lithium net_get')
+            k = n%rate_screened(j)
+            if (.not. (k > 0d0)) call mesa_error(__FILE__, __LINE__, 'inactive test reaction')
+            call check(k, n%rate_raw(j))
+            power = merge(2, 1, i == 1 .or. i == 4)
+            call check(n%rate_screened_dRho(j)*rho, k*power)
+            if (trial > size(xa)) call check(k, previous(i)*2**power)
+            previous(i) = k
+            select case (i)
+            case (1)
+               flux = k*xin(neutron)*xin(p)*xin(alpha)/4d0
+               call check(dxdt(li6), 6d0*flux)
+               call check(dxdt(alpha), -4d0*flux)
+               call check(d_dxdt_dx(li6, alpha), 1.5d0*k*xin(neutron)*xin(p))
+               call check(d_dxdt_dx(li6, neutron), 1.5d0*k*xin(p)*xin(alpha))
+               call check(d_dxdt_dx(li6, p), 1.5d0*k*xin(neutron)*xin(alpha))
+            case (2)
+               flux = 0.5d0*k*(xin(alpha)/4d0)**2
+               call check(dxdt(li7), 7d0*flux)
+               call check(dxdt(alpha), -8d0*flux)
+               call check(d_dxdt_dx(li7, alpha), 7d0*k*xin(alpha)/16d0)
+               call check(d_dxdt_dx(alpha, alpha), -0.5d0*k*xin(alpha))
+            case (3)
+               ! Two protons consumed, but the bottleneck is C12 + p.
+               flux = k*xin(p)*xin(carbon)/12d0
+               call check(dxdt(nitrogen), 14d0*flux)
+               call check(d_dxdt_dx(nitrogen, p), 14d0*k*xin(carbon)/12d0)
+            case (4)
+               flux = 0.5d0*k*xin(p)**2*xin(alpha)/4d0
+               call check(dxdt(he3), 6d0*flux)
+               call check(d_dxdt_dRho(he3)*rho, 12d0*flux)
+               call check(d_dxdt_dx(he3, p), 1.5d0*k*xin(p)*xin(alpha))
+               call check(d_dxdt_dx(he3, alpha), 0.75d0*k*xin(p)**2)
+            end select
+            if (abs(sum(dxdt)) > 1d-12*sum(abs(dxdt))) call mesa_error(__FILE__, __LINE__, 'unbalanced flux')
+         end do
+      end do
+   contains
+      subroutine check(actual, expected)
+         real(dp), intent(in) :: actual, expected
+         if (abs(actual-expected) <= 1d-12*abs(expected)) return
+         write (*, *) trim(reaction_name(ir)), xin(alpha), actual, expected
+         call mesa_error(__FILE__, __LINE__, 'abundance factor or derivative')
+      end subroutine check
+   end subroutine check_reactants
+
    subroutine Create_Plot_Files(species, xin)
       use utils_lib, only: mkdir
       integer, intent(in) :: species

@@ -70,7 +70,7 @@
 
         type (Net_Info) :: n
         real(qp) :: dydt(:,:)  ! (num_rvs, num_isos)
-        real(qp), intent(out) :: eps_nuc_MeV(num_rvs)
+        real(qp), intent(inout) :: eps_nuc_MeV(num_rvs)
         integer, intent(in) :: i  ! the reaction number
         real(dp), intent(in) :: r_in  ! coefficient of rate for the reaction
         integer, intent(in) :: n_in, n_out  ! number of inputs and outputs
@@ -105,7 +105,7 @@
 
         type (Net_Info) :: n
         real(qp) :: dydt(:,:)  ! (num_rvs, num_isos)
-        real(qp), intent(out) :: eps_nuc_MeV(num_rvs)
+        real(qp), intent(inout) :: eps_nuc_MeV(num_rvs)
         integer, intent(in) :: i  ! the reaction number
         real(dp), intent(in) :: r_in  ! coefficient of rate for the reaction
         integer, intent(in) :: n_in, n_out  ! number of inputs and outputs

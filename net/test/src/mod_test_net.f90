@@ -143,6 +143,9 @@ contains
       call change_net('approx21_cr60_plus_co56.net')
       call do_test_net(.false., .false.)
 
+      call change_net('lithium.net')
+      call check_reactants()
+
       if (.not. qt) write (*, *)
       if (.not. qt) write (*, *)
 
