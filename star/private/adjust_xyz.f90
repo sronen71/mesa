@@ -73,6 +73,9 @@
       subroutine do_composition_fixup( &
             id, adjust_abundances_for_new_isos, new_net_name, ierr)
          use net, only: do_micro_change_net
+         use net_def, only: Net_General_Info
+         use net_lib, only: free_net_handle
+         use network_transfer, only: prepare_network, map_abundances
          use eos_def, only: num_eos_basic_results, num_eos_d_dxa_results
          integer, intent(in) :: id
          logical, intent(in) :: adjust_abundances_for_new_isos
@@ -80,37 +83,66 @@
          integer, intent(out) :: ierr
 
          type (star_info), pointer :: s
-         integer :: old_num_isos, old_num_reactions
-         integer :: old_net_iso(num_chem_isos)
-         integer :: old_chem_id(num_chem_isos)
-         integer :: species, nz, num_reactions
-         integer, pointer :: chem_id(:)
-         character (len=net_name_len) :: old_net_name
+         integer :: species, nz, num_reactions, handle, bad_zone
+         character(len=net_name_len) :: effective
+         type(Net_General_Info), pointer :: destination
+         real(dp), pointer :: current(:,:), previous(:,:)
+         logical :: have_previous
 
          call get_star_ptr(id, s, ierr)
          if (ierr /= 0) return
 
          if (new_net_name == s% net_name) return
 
-         old_net_name = s% net_name
-         old_num_isos = s% species
-         old_num_reactions = s% num_reactions
-         old_net_iso = s% net_iso
-         old_chem_id(1:old_num_isos) = s% chem_id(1:old_num_isos)
-
-         call do_micro_change_net(s, new_net_name, ierr)
+         call prepare_network(new_net_name,s% chem_id(:s% species),effective,handle,destination,ierr)
          if (ierr /= 0) then
+            s% retry_message = 'cannot construct destination network'
+            return
+         end if
+
+         ! Validate both generations before replacing the live net or
+         ! changing any dimensions. Failed projections leave the star intact.
+         species = destination% num_isos
+         nullify(current,previous)
+         have_previous = s% generations > 1
+         bad_zone = 0
+         allocate(current(species,s% nz+nz_alloc_extra),stat=ierr)
+         if (ierr==0) call map_abundances(s% chem_id(:s% species),destination, &
+            adjust_abundances_for_new_isos,s% xa(:,:s% nz),current,bad_zone)
+         if (ierr==0 .and. bad_zone==0 .and. have_previous) then
+            allocate(previous(species,s% nz_old+nz_alloc_extra),stat=ierr)
+            if (ierr==0) call map_abundances(s% chem_id(:s% species),destination, &
+               adjust_abundances_for_new_isos,s% xa_old(:,:s% nz_old),previous,bad_zone)
+         end if
+         if (ierr/=0 .or. bad_zone/=0) then
+            call free_net_handle(handle)
+            if (associated(current)) deallocate(current)
+            if (associated(previous)) deallocate(previous)
+            ierr = -1
+            s% retry_message = 'cannot conserve composition in network change'
+            s% retry_message_k = bad_zone
+            write(*,*) 'rejected network change to ',trim(effective),' in zone ',bad_zone
+            return
+         end if
+         call do_micro_change_net(s,effective,ierr,handle)
+         if (ierr/=0) then
+            deallocate(current)
+            if (associated(previous)) deallocate(previous)
             s% retry_message = 'micro_change_net failed'
             if (s% report_ierr) write(*,*) s% retry_message
             return
          end if
+         deallocate(s% xa)
+         s% xa => current
+         if (have_previous) then
+            deallocate(s% xa_old)
+            s% xa_old => previous
+         end if
 
-         species = s% species
          nz = max(s% nz, s% prev_mesh_nz)
-         chem_id => s% chem_id
          num_reactions = s% num_reactions
 
-         write(*,*) 'change to "' // trim(new_net_name)//'"'
+         write(*,*) 'change to "' // trim(effective)//'"'
          write(*,*) 'number of species', s% species
 
          call realloc(s% dxdt_nuc); if (ierr /= 0) return
@@ -144,9 +176,6 @@
          call realloc(s% xa_sub_xa_start); if (ierr /= 0) return
          call realloc(s% xa_start); if (ierr /= 0) return
          call realloc(s% prev_mesh_xa); if (ierr /= 0) return
-         call do_xa(s% nz, s% xh, s% xa)
-         if (s% generations > 1) call do_xa(s% nz_old, s% xh_old, s% xa_old)
-
          call realloc_reactions(s% raw_rate)
          if(ierr/=0) return
          call realloc_reactions(s% screened_rate)
@@ -161,24 +190,6 @@
 
          contains
 
-         subroutine do_xa(nz, xh, xa_startv)
-            use net_lib, only: clean_up_fractions
-            integer, intent(in) :: nz
-            real(dp), pointer :: xh(:,:)
-            real(dp), pointer :: xa_startv(:,:)
-            real(dp), pointer :: xa_new(:,:)
-            real(dp), parameter :: max_sum_abs = 10d0
-            real(dp), parameter :: xsum_tol = 1d-2
-            allocate(xa_new(species, nz + nz_alloc_extra), stat=ierr)
-            if (ierr /= 0) return
-            call set_x_new( &
-               s, adjust_abundances_for_new_isos, &
-               nz, old_num_isos, species, xh, xa_startv, xa_new, &
-               old_chem_id, old_net_iso, chem_id, ierr)
-            if (associated(xa_startv)) deallocate(xa_startv)
-            xa_startv => xa_new
-         end subroutine do_xa
-
          subroutine realloc(ptr)
             real(dp), pointer :: ptr(:, :)
             if (associated(ptr)) deallocate(ptr)
@@ -191,442 +202,8 @@
             allocate(ptr(num_reactions, nz + nz_alloc_extra), stat=ierr)
          end subroutine realloc_reactions
 
-         subroutine realloc_integer(ptr)
-            integer, pointer :: ptr(:, :)
-            if (associated(ptr)) deallocate(ptr)
-            allocate(ptr(species, nz + nz_alloc_extra), stat=ierr)
-         end subroutine realloc_integer
-
       end subroutine do_composition_fixup
 
-
-      subroutine set_x_new( &
-            s, adjust_abundances_for_new_isos, &
-            nz, old_num_isos, species, xh, xa_startv, xa_new, &
-            old_chem_id, old_net_iso, chem_id, ierr)
-         use net_lib, only: clean1
-         type (star_info), pointer :: s
-         logical, intent(in) :: adjust_abundances_for_new_isos
-         integer, intent(in) :: nz, old_num_isos, species
-         real(dp), pointer :: xh(:,:)
-         real(dp), pointer :: xa_startv(:,:)
-         real(dp), pointer :: xa_new(:,:)
-         integer, pointer :: chem_id(:)
-         integer, intent(in) :: old_chem_id(old_num_isos), old_net_iso(num_chem_isos)
-         integer, intent(out) :: ierr
-
-         integer :: k, op_err
-         real(dp), parameter :: max_sum_abs = 10
-         real(dp), parameter :: xsum_tol = 1d-2
-         include 'formats'
-
-         ierr = 0
-!$OMP PARALLEL DO PRIVATE(k,op_err) SCHEDULE(dynamic,2)
-         do k=1, nz
-            call set_new_abundances( &
-               s, adjust_abundances_for_new_isos, &
-               nz, old_num_isos, species, xh, xa_startv, xa_new, k, &
-               old_chem_id, old_net_iso, chem_id, op_err)
-            if (op_err /= 0) ierr = op_err
-            call clean1(species, xa_new(1:species,k), max_sum_abs, xsum_tol, op_err)
-            if (op_err /= 0) ierr = op_err
-         end do
-!$OMP END PARALLEL DO
-         if (ierr /= 0) then
-            s% retry_message = 'set_new_abundances failed in set_x_new'
-            if (s% report_ierr) write(*, *) s% retry_message
-            return
-         end if
-
-         s% need_to_setvars = .true.
-
-      end subroutine set_x_new
-
-
-      subroutine set_new_abundances( &
-            s, adjust_abundances_for_new_isos, nz, &
-            old_num_isos, species, xh, xa_startv, xa_new, &
-            k, old_chem_id, old_net_iso, chem_id, ierr)
-         use chem_lib, only: chem_Xsol
-         type (star_info), pointer :: s
-         logical, intent(in) :: adjust_abundances_for_new_isos
-         integer, intent(in) :: nz, old_num_isos, species, k
-         real(dp), pointer :: xh(:,:)
-         real(dp), pointer :: xa_startv(:,:)
-         real(dp), pointer :: xa_new(:,:)
-         integer, pointer :: chem_id(:)
-         integer, intent(in) :: &
-            old_chem_id(old_num_isos), old_net_iso(num_chem_isos)
-         integer, intent(out) :: ierr
-
-         real(dp) :: &
-            total_neut, total_h, total_he, total_c, total_n, total_o, &
-            total_ne, total_mg, total_si, total_s, total_ar, total_ca, &
-            total_fe, total_co, other, &
-            old_total_neut, old_total_h, old_total_he, old_total_c, old_total_n, old_total_o, &
-            old_total_ne, old_total_mg, old_total_si, old_total_s, old_total_ar, old_total_ca, &
-            old_total_fe, old_total_co, old_total_ni, old_other, &
-            lgT, zfrac, xsol, lgT_lo, lgT_hi
-         integer :: i, j, cid, Z
-         character(len=solnamelen) :: sol_name
-         logical :: dbg, did_total_neut, did_total_h, did_total_he, &
-            did_total_c, did_total_n, did_total_o, did_total_ne, &
-            did_total_mg, did_total_si, did_total_s, did_total_ar, did_total_ca, &
-            did_total_fe, did_total_co, did_total_ni, did_total_other
-
-         include 'formats'
-
-         dbg = .false.  !(k == nz) .or. (k == nz-1)
-
-         ierr = 0
-         zfrac = s% initial_z / zsol
-         lgT_lo = s% lgT_lo_for_set_new_abundances
-         lgT_hi = s% lgT_hi_for_set_new_abundances
-
-         if (dbg) then
-            write(*,'(A)')
-            write(*,2) 'set_new_abundances', k
-            write(*,2) 'old_num_isos', old_num_isos
-            do j=1,old_num_isos
-               write(*,2) 'old ' // chem_isos% name(old_chem_id(j)), k, xa_startv(j,k)
-            end do
-            write(*,'(A)')
-         end if
-
-         old_total_neut = 0
-         old_total_h = 0
-         old_total_he = 0
-         old_total_c = 0
-         old_total_n = 0
-         old_total_o = 0
-         old_total_ne = 0
-         old_total_mg = 0
-         old_total_si = 0
-         old_total_s = 0
-         old_total_ar = 0
-         old_total_ca = 0
-         old_total_fe = 0
-         old_total_co = 0
-         old_total_ni = 0
-         old_other = 0
-         do j=1, old_num_isos
-            Z = chem_isos% Z(old_chem_id(j))
-            if (Z == 0) then
-               old_total_neut = old_total_neut + xa_startv(j,k)
-            else if (Z == 1) then
-               old_total_h = old_total_h + xa_startv(j,k)
-            else if (Z == 2) then
-               old_total_he = old_total_he + xa_startv(j,k)
-            else if (Z == 6) then
-               old_total_c = old_total_c + xa_startv(j,k)
-            else if (Z == 7) then
-               old_total_n = old_total_n + xa_startv(j,k)
-            else if (Z == 8) then
-               old_total_o = old_total_o + xa_startv(j,k)
-            else if (Z == 10) then
-               old_total_ne = old_total_ne + xa_startv(j,k)
-            else if (Z == 12) then
-               old_total_mg = old_total_mg + xa_startv(j,k)
-            else if (Z == 14) then
-               old_total_si = old_total_si + xa_startv(j,k)
-            else if (Z == 16) then
-               old_total_s = old_total_s + xa_startv(j,k)
-            else if (Z == 18) then
-               old_total_ar = old_total_ar + xa_startv(j,k)
-            else if (Z == 20) then
-               old_total_ca = old_total_ca + xa_startv(j,k)
-            else if (Z == 26) then
-               old_total_fe = old_total_fe + xa_startv(j,k)
-            else if (Z == 27) then
-               old_total_co = old_total_co + xa_startv(j,k)
-            else if (Z == 28) then
-               old_total_fe = old_total_fe + xa_startv(j,k)
-            else
-               old_other = old_other + xa_startv(j,k)
-            end if
-         end do
-
-         lgT = get_test_lgT(k)
-         ! copy old isos and set abundances for new ones
-         do j=1, species
-            cid = chem_id(j)
-            i = old_net_iso(cid)  ! old index number for this species
-            if (i /= 0) then
-               xa_new(j,k) = xa_startv(i,k)
-            else if (.not. adjust_abundances_for_new_isos) then
-               xa_new(j,k) = 0d0
-            else
-               if (chem_isos% Z(cid) > 5) then
-                  sol_name = chem_isos% name(cid)
-                  xsol = chem_Xsol(sol_name)
-                  xa_new(j,k) = zfrac*xsol
-                  if (dbg) then
-                     write(*,2) 'xa new ' // trim(sol_name), j, xa_new(j,k), xsol, zfrac
-                  end if
-               else
-                  ! cannot simply add light elements to high temperature region
-                  ! or will create an explosive situation that won't converge
-                  if (lgT >= lgT_hi) then  ! don't add any
-                     xa_new(j,k) = 0
-                  else
-                     sol_name = chem_isos% name(cid)
-                     xsol = chem_Xsol(sol_name)
-                     if (lgT > lgT_lo) then  ! interpolate
-                        xa_new(j, k) = &
-                           xsol*0.5d0*(1+cospi((lgT-lgT_lo)/(lgT_hi-lgT_lo)))
-                     else  ! add solar
-                        xa_new(j,k) = xsol
-                     end if
-                  end if
-               end if
-            end if
-         end do
-
-         total_neut = 0
-         total_h = 0
-         total_he = 0
-         total_c = 0
-         total_n = 0
-         total_o = 0
-         total_ne = 0
-         total_mg = 0
-         total_si = 0
-         total_s = 0
-         total_ar = 0
-         total_ca = 0
-         total_fe = 0
-         total_co = 0
-         total_fe = 0
-         other = 0
-         do j=1, species
-            select case(int(chem_isos% Z(chem_id(j))))
-               case (0)
-                  total_neut = total_neut + xa_new(j,k)
-               case (1)
-                  total_h = total_h + xa_new(j,k)
-               case (2)
-                  total_he = total_he + xa_new(j,k)
-               case (6)
-                  total_c = total_c + xa_new(j,k)
-               case (7)
-                  total_n = total_n + xa_new(j,k)
-               case (8)
-                  total_o = total_o + xa_new(j,k)
-               case (10)
-                  total_ne = total_ne + xa_new(j,k)
-               case (12)
-                  total_mg = total_mg + xa_new(j,k)
-               case (14)
-                  total_si = total_si + xa_new(j,k)
-               case (16)
-                  total_s = total_s + xa_new(j,k)
-               case (18)
-                  total_ar = total_ar + xa_new(j,k)
-               case (20)
-                  total_ca = total_ca + xa_new(j,k)
-               case (26)
-                  total_fe = total_fe + xa_new(j,k)
-               case (27)
-                  total_co = total_co + xa_new(j,k)
-               case (28)
-                  total_fe = total_fe + xa_new(j,k)
-               case default
-                  other = other + xa_new(j,k)
-            end select
-         end do
-
-         if (dbg) then
-            write(*,1) 'old_total_n', old_total_n
-            write(*,1) 'total_n', total_n
-            write(*,1) 'old_total_n/total_n', old_total_n/total_n
-         end if
-
-         did_total_neut = .false.
-         did_total_h = .false.
-         did_total_he = .false.
-         did_total_c = .false.
-         did_total_n = .false.
-         did_total_o = .false.
-         did_total_ne = .false.
-         did_total_mg = .false.
-         did_total_si = .false.
-         did_total_s = .false.
-         did_total_ar = .false.
-         did_total_ca = .false.
-         did_total_fe = .false.
-         did_total_co = .false.
-         did_total_fe = .false.
-         did_total_ni = .false.
-         did_total_other = .false.
-         do j=1, species
-            select case(int(chem_isos% Z(chem_id(j))))
-               case (0)
-                  if (total_neut > 0) then
-                     xa_new(j,k) = xa_new(j,k)*old_total_neut/total_neut
-                     did_total_neut = .true.
-                  end if
-               case (1)
-                  if (total_h > 0) then
-                     xa_new(j,k) = xa_new(j,k)*old_total_h/total_h
-                     did_total_h = .true.
-                  end if
-               case (2)
-                  if (total_he > 0) then
-                     xa_new(j,k) = xa_new(j,k)*old_total_he/total_he
-                     did_total_he = .true.
-                  end if
-               case (6)
-                  if (total_c > 0) then
-                     xa_new(j,k) = xa_new(j,k)*old_total_c/total_c
-                     did_total_c = .true.
-                  end if
-               case (7)
-                  if (total_n > 0) then
-                     xa_new(j,k) = xa_new(j,k)*old_total_n/total_n
-                     did_total_n = .true.
-                  end if
-               case (8)
-                  if (total_o > 0) then
-                     xa_new(j,k) = xa_new(j,k)*old_total_o/total_o
-                     did_total_o = .true.
-                  end if
-               case (10)
-                  if (total_ne > 0) then
-                     xa_new(j,k) = xa_new(j,k)*old_total_ne/total_ne
-                     did_total_ne = .true.
-                  end if
-               case (12)
-                  if (total_mg > 0) then
-                     xa_new(j,k) = xa_new(j,k)*old_total_mg/total_mg
-                     did_total_mg = .true.
-                  end if
-               case (14)
-                  if (total_si > 0) then
-                     xa_new(j,k) = xa_new(j,k)*old_total_si/total_si
-                     did_total_si = .true.
-                  end if
-               case (16)
-                  if (total_s > 0) then
-                     xa_new(j,k) = xa_new(j,k)*old_total_s/total_s
-                     did_total_s = .true.
-                  end if
-               case (18)
-                  if (total_ar > 0) then
-                     xa_new(j,k) = xa_new(j,k)*old_total_ar/total_ar
-                     did_total_ar = .true.
-                  end if
-               case (20)
-                  if (total_ca > 0) then
-                     xa_new(j,k) = xa_new(j,k)*old_total_ca/total_ca
-                     did_total_ca = .true.
-                  end if
-               case (26)
-                  if (total_fe > 0) then
-                     xa_new(j,k) = xa_new(j,k)*old_total_fe/total_fe
-                     did_total_fe = .true.
-                  end if
-               case (27)
-                  if (total_co > 0) then
-                     xa_new(j,k) = xa_new(j,k)*old_total_co/total_co
-                     did_total_co = .true.
-                  end if
-               case (28)
-                  if (total_fe > 0) then
-                     xa_new(j,k) = xa_new(j,k)*old_total_fe/total_fe
-                     did_total_fe = .true.
-                  end if
-               case default
-                  if (other > 0) then
-                     xa_new(j,k) = xa_new(j,k)*old_other/other
-                     did_total_other = .true.
-                  end if
-            end select
-         end do
-
-         ! check for leftovers and dump them into the last iso
-         j = species
-         if (old_total_neut > 0 .and. .not. did_total_neut) &
-            xa_new(j,k) = xa_new(j,k) + old_total_neut
-         if (old_total_h > 0 .and. .not. did_total_h) &
-            xa_new(j,k) = xa_new(j,k) + old_total_h
-         if (old_total_he > 0 .and. .not. did_total_he) &
-            xa_new(j,k) = xa_new(j,k) + old_total_he
-         if (old_total_c > 0 .and. .not. did_total_c) &
-            xa_new(j,k) = xa_new(j,k) + old_total_c
-         if (old_total_n > 0 .and. .not. did_total_n) &
-            xa_new(j,k) = xa_new(j,k) + old_total_n
-         if (old_total_o > 0 .and. .not. did_total_o) &
-            xa_new(j,k) = xa_new(j,k) + old_total_o
-         if (old_total_ne > 0 .and. .not. did_total_ne) &
-            xa_new(j,k) = xa_new(j,k) + old_total_ne
-         if (old_total_mg > 0 .and. .not. did_total_mg) &
-            xa_new(j,k) = xa_new(j,k) + old_total_mg
-         if (old_total_si > 0 .and. .not. did_total_si) &
-            xa_new(j,k) = xa_new(j,k) + old_total_si
-
-         if (old_total_s > 0 .and. .not. did_total_s) &
-            xa_new(j,k) = xa_new(j,k) + old_total_s
-         if (old_total_ar > 0 .and. .not. did_total_ar) &
-            xa_new(j,k) = xa_new(j,k) + old_total_ar
-         if (old_total_ca > 0 .and. .not. did_total_ca) &
-            xa_new(j,k) = xa_new(j,k) + old_total_ca
-         if (old_total_fe > 0 .and. .not. did_total_fe) &
-            xa_new(j,k) = xa_new(j,k) + old_total_fe
-         if (old_total_co > 0 .and. .not. did_total_co) &
-            xa_new(j,k) = xa_new(j,k) + old_total_co
-         if (old_total_ni > 0 .and. .not. did_total_ni) &
-            xa_new(j,k) = xa_new(j,k) + old_total_ni
-         if (old_other > 0 .and. .not. did_total_other) &
-            xa_new(j,k) = xa_new(j,k) + old_other
-
-         if (abs(sum(xa_new(:,k)) - 1d0) > 0.1d0) then
-!$omp critical (new_abund)
-            write(*,'(A)')
-            write(*,2) 'bad sum: set_new_abundances', k, sum(xa_new(:,k))
-            write(*,2) 'species', species
-            do j=1,species
-               write(*,2) trim(chem_isos% name(chem_id(j))), k, xa_new(j,k)
-            end do
-            write(*,'(A)')
-            write(*,2) 'old_total_neut', k, old_total_neut
-            write(*,2) 'old_total_h', k, old_total_h
-            write(*,2) 'old_total_he', k, old_total_he
-            write(*,2) 'old_total_c', k, old_total_c
-            write(*,2) 'old_total_n', k, old_total_n
-            write(*,2) 'old_total_o', k, old_total_o
-            write(*,2) 'old_other', k, old_other
-            write(*,'(A)')
-            call mesa_error(__FILE__,__LINE__,'debug: set_new_abundances')
-!$omp end critical (new_abund)
-
-            return
-         end if
-
-         if (dbg) then
-            write(*,'(A)')
-            write(*,2) 'new num species', species
-            do j=1,species
-               write(*,2) trim(chem_isos% name(chem_id(j))), j, xa_new(j,k)
-            end do
-            write(*,'(A)')
-            call mesa_error(__FILE__,__LINE__,'debug: set_new_abundances')
-         end if
-
-         contains
-
-         real(dp) function get_test_lgT(loc)
-            use star_utils, only: get_lnT_from_xh
-            integer, intent(in) :: loc
-            integer :: k, kmax
-            get_test_lgT = get_lnT_from_xh(s,loc)/ln10
-            kmax = min(min(s%nz,nz),size(s% mlt_D,dim=1))
-            do k=loc+1, kmax
-               if (s% mlt_D(k) < 1d2) return
-               get_test_lgT = get_lnT_from_xh(s,k)/ln10
-            end do
-         end function get_test_lgT
-
-      end subroutine set_new_abundances
 
       subroutine get_ag89_composition(s, species, xa, ierr)
          use chem_lib, only: chem_Xsol

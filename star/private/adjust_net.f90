@@ -32,6 +32,7 @@
             min_x_for_keep, min_x_for_n, min_x_for_add, &
             max_Z_for_add, max_N_for_add, max_A_for_add, ierr)
          use adjust_xyz, only: change_net
+         use net_def, only: base_net_name
          use utils_lib, only: mkdir
          use chem_def, only: &
             chem_isos, ineut, max_el_z, el_name, element_min_N, element_max_N
@@ -223,7 +224,7 @@
             return
          end if
 
-         if (net_name /= s% net_name) then
+         if (net_name /= base_net_name(s% net_name)) then
             write(*,*) '   new net_name ', trim(net_name)
             write(*,*) 'old s% net_name ', trim(s% net_name)
             write(*,*) 'failed to change'

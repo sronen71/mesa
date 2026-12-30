@@ -272,8 +272,8 @@
          integer, intent(in) :: handle
          integer, intent(out) :: ierr
 
-         integer :: iounit, n, i, j, k, t, id, h1, he4, neut
-         character (len=256) :: buffer, string, filename
+         integer :: iounit, n, i, j, k, t, id, suffix, next_iso, mass
+         character (len=256) :: buffer, string, filename, base, retained
          logical, parameter :: dbg = .false.
          type (Net_General_Info), pointer  :: g
 
@@ -284,14 +284,16 @@
          if (len_trim(g% net_filename) == 0) g% net_filename = trim(net_filename)
 
          ! first look in local directory
-         filename = trim(net_filename)
+         base = base_net_name(net_filename)
+         suffix = index(net_filename,retained_suffix)
+         filename = base
          open(newunit=iounit, file=trim(filename), action='read', status='old', iostat=ierr)
          if (ierr /= 0) then  ! look in local nets directory
-            filename = 'nets/' // trim(net_filename)
+            filename = 'nets/' // trim(base)
             ierr = 0
             open(newunit=iounit, file=trim(filename), action='read', status='old', iostat=ierr)
             if (ierr /= 0) then  ! look in global nets directory
-               filename = trim(net_dir) // '/nets/' // trim(net_filename)
+               filename = trim(net_dir) // '/nets/' // trim(base)
                ierr = 0
                open(newunit=iounit, file=trim(filename), action='read', status='old', iostat=ierr)
                if (ierr /= 0) then
@@ -384,6 +386,34 @@
             end select
 
          end do
+
+         ! An expansion may retain nuclei from the predecessor network.
+         ! Rebuild the same reactions as add_isos_and_reactions, including
+         ! on a restart in a different directory. No generated file needed.
+         if (suffix > 0) then
+            retained = net_filename(suffix+len(retained_suffix):)
+            if (g% doing_approx21 .or. len_trim(retained)==0) then
+               call error
+               return
+            end if
+            do
+               next_iso = index(retained,',')
+               string = retained
+               if (next_iso > 0) string = retained(:next_iso-1)
+               id = chem_get_iso_id(trim(string))
+               if (id <= 0) then
+                  call error
+                  return
+               end if
+               if (g% net_iso(id) == 0) then
+                  mass = chem_isos% Z_plus_N(id)
+                  call do1_iso(id,chem_isos% Z(id),mass,mass,mass,ierr)
+                  if (ierr /= 0) return
+               end if
+               if (next_iso == 0) exit
+               retained = retained(next_iso+1:)
+            end do
+         end if
 
          close(iounit)
 

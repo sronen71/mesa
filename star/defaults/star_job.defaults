@@ -2345,7 +2345,12 @@
       ! adjust_abundances_for_new_isos
       ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-      ! If false, new isos initial abundance set to 0.
+      ! Shared nuclides are carried over without solar seeding. General
+      ! network expansions retain omitted nuclei and record them in net_name.
+      ! If a reduction requires redistribution, allow newly introduced
+      ! isotopes to receive material while conserving mass, Ye and binding
+      ! energy. If false, only previously present isotopes can receive it.
+      ! Reject an infeasible change without discarding the original model.
 
       ! ::
 

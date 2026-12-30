@@ -804,7 +804,7 @@
             opacity_factor, crystal_core_boundary_mass, &
             xmstar, R_center, L_center, v_center, cumulative_energy_error
          integer, intent(out) :: ierr
-         character (len=132) :: line
+         character (len=net_name_len+64) :: line
          real(dp) :: tmp
          ierr = 0
          do  ! until reach a blank line

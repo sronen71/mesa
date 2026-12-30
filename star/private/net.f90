@@ -575,18 +575,19 @@
       end function get_screening_mode
 
 
-      subroutine do_micro_change_net(s, new_net_name, ierr)
+      subroutine do_micro_change_net(s, new_net_name, ierr, prepared_handle)
          use net_def
          type (star_info), pointer :: s
          character (len=*), intent(in) :: new_net_name
+         integer, optional, intent(in) :: prepared_handle
          integer, intent(out) :: ierr
          ierr = 0
          s% net_name = new_net_name
-         call set_net(s, new_net_name, ierr)
+         call set_net(s, new_net_name, ierr, prepared_handle)
       end subroutine do_micro_change_net
 
 
-      subroutine set_net(s, new_net_name, ierr)
+      subroutine set_net(s, new_net_name, ierr, prepared_handle)
          use net_lib
          use utils_lib, only: realloc_double
          use alloc, only: update_nvar_allocs, set_chem_names
@@ -594,6 +595,7 @@
          use rates_def
          type (star_info), pointer :: s
          character (len=*), intent(in) :: new_net_name
+         integer, optional, intent(in) :: prepared_handle
          integer, intent(out) :: ierr
 
          integer :: old_num_reactions, old_nvar_chem, old_species
@@ -605,10 +607,15 @@
 
          if (s% net_handle /= 0) call free_net_handle(s% net_handle)
 
-         s% net_handle = alloc_net_handle(ierr)
-         if (ierr /= 0) then
-            write(*,*) 'set_net failed in alloc_net_handle'
-            return
+         if (present(prepared_handle)) then
+            ! Adopt the exact definition used to validate the transfer.
+            s% net_handle = prepared_handle
+         else
+            s% net_handle = alloc_net_handle(ierr)
+            if (ierr /= 0) then
+               write(*,*) 'set_net failed in alloc_net_handle'
+               return
+            end if
          end if
          call net_ptr(s% net_handle, s% net_rq, ierr)
          if (ierr /= 0) then
@@ -616,7 +623,7 @@
             return
          end if
 
-         call net_tables(s, ierr)
+         call net_tables(s, ierr, present(prepared_handle))
          if (ierr /= 0) then
             write(*,*) 'set_net failed in net_tables'
             return
@@ -691,36 +698,38 @@
       end subroutine set_net
 
 
-      subroutine net_tables(s, ierr)
+      subroutine net_tables(s, ierr, prepared)
          use net_lib  ! setup net
          use rates_lib
          use rates_def, only: rates_reaction_id_max, rates_other_rate_get
          type (star_info), pointer :: s
          integer, intent(out) :: ierr
+         logical, intent(in) :: prepared
          ierr = 0
+         if (.not. prepared) then
+            call net_start_def(s% net_handle, ierr)
+            if (ierr /= 0) then
+               if (s% report_ierr) write(*,*) 'failed in net_start_def'
+               return
+            end if
 
-         call net_start_def(s% net_handle, ierr)
-         if (ierr /= 0) then
-            if (s% report_ierr) write(*,*) 'failed in net_start_def'
-            return
-         end if
+            if (len_trim(s% net_name) == 0) then
+               write(*,*) 'missing net_name -- please set it and try again'
+               ierr = -1
+               return
+            end if
 
-         if (len_trim(s% net_name) == 0) then
-            write(*,*) 'missing net_name -- please set it and try again'
-            ierr = -1
-            return
-         end if
+            call read_net_file(s% net_name, s% net_handle, ierr)
+            if (ierr /= 0) then
+               if (s% report_ierr) write(*,*) 'failed in read_net_file ' // trim(s% net_name)
+               return
+            end if
 
-         call read_net_file(s% net_name, s% net_handle, ierr)
-         if (ierr /= 0) then
-            if (s% report_ierr) write(*,*) 'failed in read_net_file ' // trim(s% net_name)
-            return
-         end if
-
-         call net_finish_def(s% net_handle, ierr)
-         if (ierr /= 0) then
-            if (s% report_ierr) write(*,*) 'failed in net_finish_def'
-            return
+            call net_finish_def(s% net_handle, ierr)
+            if (ierr /= 0) then
+               if (s% report_ierr) write(*,*) 'failed in net_finish_def'
+               return
+            end if
          end if
 
          if (associated(s% rate_factors)) deallocate(s% rate_factors)

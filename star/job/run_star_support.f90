@@ -1794,9 +1794,9 @@
 
          !write(*,2) 'extend_net: current net ' // trim(s% net_name), s% model_number
 
-         if (s% net_name == s% job% adv_net) return
+         if (base_net_name(s% net_name) == s% job% adv_net) return
 
-         if (s% net_name == s% job% co_net) then
+         if (base_net_name(s% net_name) == s% job% co_net) then
             if (s% log_max_temperature > 9d0 .or. s% log_center_density > 9d0) then
                call change_net(s% job% adv_net)
                if (len_trim(s% job% profile_columns_file) > 0) &
@@ -1807,7 +1807,7 @@
             return
          end if
 
-         if (s% net_name == s% job% h_he_net) then
+         if (base_net_name(s% net_name) == s% job% h_he_net) then
             cntr_h = current_abundance_at_point(s% id, ih1, s% nz, ierr)
             !write(*,2) 'cntr_h', s% model_number, cntr_h, tiny
             if (ierr /= 0) return
@@ -1843,7 +1843,7 @@
                return
             end if
 
-            if (net_name /= s% net_name) then
+            if (base_net_name(net_name) /= base_net_name(s% net_name)) then
                write(*,*) '   new net_name ', trim(net_name)
                write(*,*) 'old s% net_name ', trim(s% net_name)
                write(*,*) 'failed to change'

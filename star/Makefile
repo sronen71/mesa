@@ -62,6 +62,8 @@ SRCS := \
    private/adjust_mesh_split_merge.f90 \
    private/adjust_mesh_support.f90 \
    private/adjust_net.f90 \
+   private/composition_projection.f90 \
+   private/network_transfer.f90 \
    private/adjust_xyz.f90 \
    private/alloc.f90 \
    private/atm_support.f90 \

@@ -326,8 +326,21 @@
       integer :: net_test_partials_i, net_test_partials_iother
 
 
+      ! A saved stellar network can extend a file with retained isotopes.
+      ! Store this in the existing name so models and photos are portable.
+      character(*), parameter :: retained_suffix = '#keep='
+
       contains
 
+
+      pure function base_net_name(name) result(base)
+         character(*), intent(in) :: name
+         character(len(name)) :: base
+         integer :: k
+         k = index(name,retained_suffix)
+         base = name
+         if (k>0) base = name(:k-1)
+      end function base_net_name
 
       subroutine do_net_def_init
          use const_def, only: mesa_data_dir
