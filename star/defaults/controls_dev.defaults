@@ -233,6 +233,17 @@
 
     solver_linearize_net = .false.
 
+      ! refine_fe_core_infall
+      ! ~~~~~~~~~~~~~~~~~~~~~
+      !
+      ! After an overshoot, estimate the time to the iron-core infall
+      ! target using the two velocities bracketing it. Recompute the full
+      ! step and apply the normal stopping tolerances. With no usable
+      ! velocity bracket, halve the timestep as usual.
+
+    refine_fe_core_infall = .false.
+
+
 ! split burn
 ! ==========
 

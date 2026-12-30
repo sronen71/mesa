@@ -406,7 +406,7 @@
     hydro_mtx_min_allowed_logT, hydro_mtx_min_allowed_logRho, use_DGESVX_in_bcyclic, use_equilibration_in_DGESVX, &
     op_split_burn, op_split_burn_min_T, op_split_burn_eps, op_split_burn_odescal, &
     solver_mlt_predictor, op_split_burn_precheck, op_split_burn_fast, op_split_burn_conservative, solver_aitken_damping, &
-    solver_inexact_chemistry, solver_linearize_net, &
+    solver_inexact_chemistry, solver_linearize_net, refine_fe_core_infall, &
     op_split_burn_min_T_for_variable_T_solver, solver_test_partials_show_dx_var_name, &
     tiny_corr_coeff_limit, scale_correction_norm, corr_param_factor, &
     scale_max_correction, ignore_min_corr_coeff_for_scale_max_correction, &
@@ -1972,6 +1972,7 @@ s% gradT_excess_max_log_tau_full_off = gradT_excess_max_log_tau_full_off
  s% solver_aitken_damping = solver_aitken_damping
  s% solver_inexact_chemistry = solver_inexact_chemistry
  s% solver_linearize_net = solver_linearize_net
+ s% refine_fe_core_infall = refine_fe_core_infall
 
  s% tiny_corr_coeff_limit = tiny_corr_coeff_limit
  s% scale_correction_norm = scale_correction_norm
@@ -3672,6 +3673,7 @@ s% gradT_excess_max_log_tau_full_off = gradT_excess_max_log_tau_full_off
  solver_aitken_damping = s% solver_aitken_damping
  solver_inexact_chemistry = s% solver_inexact_chemistry
  solver_linearize_net = s% solver_linearize_net
+ refine_fe_core_infall = s% refine_fe_core_infall
 
  tiny_corr_coeff_limit = s% tiny_corr_coeff_limit
  scale_correction_norm = s% scale_correction_norm

@@ -1424,13 +1424,36 @@
             character (len=*), intent(in) :: str
             real(dp), intent(in) :: value, target_value
             integer, intent(in) :: termination_code
-            real(dp) :: err
+            real(dp) :: err, fraction, start_speed, goal
+            integer :: k0
             include 'formats'
             err = abs(value - target_value)/ &
                (s% when_to_stop_atol + s% when_to_stop_rtol*max(abs(value),abs(target_value)))
             if (err > 1) then
                do_check_limits = redo
-               s% dt = 0.5d0*s% dt
+               fraction = 0.5d0
+               if (s% refine_fe_core_infall .and. termination_code == t_fe_core_infall_limit .and. &
+                     s% v_flag .and. .not. s% u_flag) then
+                  ! Compare both velocities on the current mass interval,
+                  ! including the same boundary cell as the reported peak.
+                  k0 = 1
+                  if (s% report_max_infall_inside_fe_core) then
+                     k0 = s% nz
+                     do while (k0 > 1)
+                        if (s% m(k0) > msun*s% fe_core_mass) exit
+                        k0 = k0 - 1
+                     end do
+                  end if
+                  start_speed = -minval(s% v_start(k0:s% nz))
+                  ! Aim inside the one-sided tolerance band. Interpolate
+                  ! only the timestep. All stellar variables are recomputed.
+                  goal = target_value + 0.5d0*(s% when_to_stop_atol + s% when_to_stop_rtol*target_value)
+                  if (start_speed > 0d0 .and. start_speed < target_value .and. value > goal) then
+                     fraction = (goal - start_speed)/(value - start_speed)
+                     if (fraction*s% dt < s% min_timestep_limit .or. fraction >= 1d0) fraction = 0.5d0
+                  end if
+               end if
+               s% dt = fraction*s% dt
                write(*,'(/,a,5e20.10)') &
                   'redo with smaller timestep to get closer to stopping target '  // trim(str), &
                   value, target_value
