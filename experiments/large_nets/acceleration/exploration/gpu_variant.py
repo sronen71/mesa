@@ -1,4 +1,4 @@
-"""Generate isolated copies for GPU experiments, never edit the production kernel."""
+"""Generate isolated copies for CPU and GPU experiments, never edit the production kernel."""
 
 import argparse
 from pathlib import Path
@@ -10,6 +10,24 @@ def replace(file, old, new):
     if text.count(old) != 1:
         raise ValueError(f"{file.name}: expected one {old}")
     file.write_text(text.replace(old, new))
+
+
+def shifts(gpu):
+    # Rebuild the CPU one-zone driver with the shifted-system recorder.
+    # Leave the independent rate-pair recorder unlinked to save disk space.
+    marker = '    driver+=("$build/replay_zones.o")'
+    replace(
+        gpu.parent / "build.sh",
+        marker,
+        marker
+        + """
+    python3 -B "$here/gpu/capture.py"
+    "${fc[@]}" -c trace_shifts.f90
+""",
+    )
+    for suite, name in (("20M_pre_ms_to_core_collapse", "star20"), ("split_burn_big_net", "star25")):
+        old = f'link {suite} {name} "" "$@"'
+        replace(gpu.parent / "build.sh", old, old.replace('""', '"$build/trace_shifts.o"'))
 
 
 def capture(gpu):
@@ -60,8 +78,8 @@ def mixed(gpu):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("folder", type=Path)
-    ap.add_argument("variant", choices=("capture", "mixed"))
+    ap.add_argument("variant", choices=("capture", "mixed", "shifts"))
     a = ap.parse_args()
     src = Path(__file__).resolve().parents[1]
     shutil.copytree(src, a.folder, ignore=shutil.ignore_patterns("results", "exploration", "__pycache__"))
-    {"capture": capture, "mixed": mixed}[a.variant](a.folder / "gpu")
+    {"capture": capture, "mixed": mixed, "shifts": shifts}[a.variant](a.folder / "gpu")
