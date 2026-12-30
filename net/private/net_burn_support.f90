@@ -18,7 +18,8 @@
 ! ***********************************************************************
 
       module net_burn_support
-      use const_def, only: dp
+      use const_def, only: dp, i8
+      use net_def, only: net_burn_options, net_burn_stats
       use math_lib
       use utils_lib, only: is_bad, mesa_error
       use mtx_def, only: lapack
@@ -30,10 +31,25 @@
 
       contains
 
+      pure subroutine thermal_jacobian(mass, T, cv, dcv_dlnT, eps, deps_dX, deps_dT, dXdot_dT, jac)
+         ! The net exports mass fractions and absolute temperature. The
+         ! constant-density integrator advances Y = X/A and theta = ln(T).
+         ! The EOS callback supplies dCv/dtheta only, so the Y derivative
+         ! of the heat capacity is held fixed in this linearization.
+         real(dp), intent(in) :: mass(:), T, cv, dcv_dlnT, eps, deps_dX(:), deps_dT, dXdot_dT(:)
+         real(dp), intent(inout) :: jac(:,:)
+         integer :: n
+         n = size(mass)
+         jac(1:n,n+1) = T*dXdot_dT/mass
+         jac(n+1,1:n) = mass*deps_dX/(cv*T)
+         jac(n+1,n+1) = deps_dT/cv - (1d0 + dcv_dlnT/cv)*eps/(cv*T)
+      end subroutine thermal_jacobian
+
+
       subroutine netint( &
             start,stptry,stpmin,max_steps,stopp,y, &
             eps,species,nvar,nok,nbad,nstp,odescal,dens_dfdy,dmat, &
-            derivs,jakob,burner_finish_substep,ierr)
+            derivs,jakob,burner_finish_substep,ierr,options,stats,combined,masses,closed)
 
 ! input:
 ! start    = beginning integration point
@@ -51,9 +67,9 @@
 ! optionally followed by anything else such as lnT.
 
 ! output:
-! nok      = number of successful steps taken
-! nbad     = number of bad steps taken, bad but retried and then successful
-! nstp     = total number of steps taken
+! nok      = number of accepted steps, including those taken after reductions
+! nbad     = number of rejected trials, including repeated reductions
+! nstp     = total number of completed trials (nok + nbad)
 
       real(dp) :: dens_dfdy(:,:),dmat(:,:)
       integer, intent(out) :: ierr
@@ -68,11 +84,25 @@
          include 'burner_finish_substep.inc'
       end interface
 
-      integer    ::  species,nvar,nok,nbad,nstp,max_steps
+      type(net_burn_options), optional, intent(in) :: options
+      type(net_burn_stats), optional, intent(out) :: stats
+      interface
+         subroutine combined(x,y,f,dfdy,ierr)
+            import dp
+            real(dp) :: x, y(:), f(:), dfdy(:,:)
+            integer, intent(out) :: ierr
+         end subroutine combined
+      end interface
+      optional :: combined
+      real(dp), intent(in), optional :: masses(:)
+      type(net_burn_options) :: opts
+      real(dp) :: trace_tol
+      logical, optional, intent(in) :: closed
+      logical :: have_jacobian, check_mass
+      integer    ::  species,nvar,nok,nbad,nstp,max_steps,step_id
       real(dp)   ::  start,stptry,stpmin,stopp,y(:),eps,odescal
 
       real(dp) :: yscal(nvar),dydx(nvar),cons,x,h,hdid,hnext,xx
-      real(dp), parameter  :: tiny=1.0d-15
 
       real(dp) :: y0(nvar),a(stifbs_imax),alf(kmaxx,kmaxx),epsold,xnew,scale,red
       integer :: i,kmax,kopt,nseq(stifbs_imax),nvold
@@ -81,14 +111,30 @@
       include 'formats'
 
 ! initialize
+      nok = 0
+      nbad = 0
+      nstp = 0
+      if (present(options)) opts = options
+      have_jacobian = opts% combined_derivs .and. present(combined)
+      trace_tol = 0d0
+      check_mass = present(masses)
+      if (present(closed)) check_mass = closed
+      ierr = -1
+      if (opts% conservative .and. (.not. have_jacobian .or. .not. check_mass .or. nvar /= species)) return
+      if (check_mass) then
+         if (.not. present(masses)) return
+         if (size(masses) /= species .or. eps <= 0d0 .or. odescal <= 0d0) return
+         ! Only the abundance components of a closed burn conserve sum(A*Y).
+         ! Budget one trace abundance for the entire burn, allowing for
+         ! roundoff. This also applies when temperature is integrated.
+         trace_tol = max(eps*odescal, species*epsilon(1d0)*dot_product(masses,abs(y(:species))))
+      end if
       first = .true.
       epsold = -1d0
       nvold = -1
       nseq = [ 2, 6, 10, 14, 22, 34, 50, 70 ]
       x    = start
       h    = sign(stptry,stopp-start)
-      nok  = 0
-      nbad = 0
       ierr = 0
 
       do i=1,nvar
@@ -96,24 +142,17 @@
       end do
 
 ! take at most max_steps steps
-      do nstp=1,max_steps
+      do step_id=1,max_steps
 
-! positive definite abundance fractions
-       do i=1,species
-         if (dbg) then
-            if (is_bad(y(i))) then
-               write(*,*) 'bad y for nstp', nstp, i, y(i)
-               call mesa_error(__FILE__,__LINE__,'netint')
-            end if
-         end if
-         y(i) = min(1.0d0, max(y(i),1.0d-30))
-       end do
-
-       call burner_finish_substep(nstp, x, y, ierr)
+       call burner_finish_substep(step_id, x, y, ierr)
        if (ierr /= 0) return
 
 ! get the right hand sides and form scaling vector
-       call derivs(x,y,dydx,nvar,ierr)
+       if (have_jacobian) then
+          call combined(x,y,dydx,dens_dfdy,ierr)
+       else
+          call derivs(x,y,dydx,nvar,ierr)
+       end if
        if (ierr /= 0) then
          return
          write(*,*) 'derivs failed in netint'
@@ -124,27 +163,43 @@
       end do
 
 ! if the step can overshoot the stop point cut it
+       if (step_id == 1 .and. opts% conservative .and. .not. opts% use_original_start .and. stopp > x) then
+          ! Y' = f and Y'' = J f at fixed T and rho. Bound the scaled
+          ! linear change by sqrt(eps) and the quadratic term by eps.
+          ! Use |J||f| to avoid relying on cancellation. The extrapolation
+          ! error test, not this predictor, still decides acceptance.
+          block
+             real(dp) :: rate, curvature(nvar)
+             curvature = matmul(abs(dens_dfdy),abs(dydx))/yscal
+             rate = max(maxval(abs(dydx)/yscal),sqrt(0.5d0*maxval(curvature)))
+             if (.not. is_bad(rate)) then
+                h = stopp - x
+                if (rate > tiny(1d0)) h = min(h,max(stpmin,sqrt(eps)/rate))
+             end if
+          end block
+       end if
        if ((x+h-stopp)*(x+h-start) > 0.0d0) h = stopp - x
+       if (step_id == 1 .and. present(stats)) stats% first_step = h
 
 ! do an integration step
         call stifbs(y,dydx,nvar,x,h,eps,yscal,hdid,hnext, &
                     a,alf,epsold,first,kmax,kopt,nseq,nvold,xnew,scale,red, &
-                    dens_dfdy,dmat,derivs,jakob,nstp,ierr)
+                    dens_dfdy,dmat,derivs,jakob,nbad,ierr,have_jacobian,opts% use_lapack,stats, &
+                    species,masses,trace_tol,y0,opts% conservative)
+        nstp = nok + nbad
         if (ierr /= 0) then
           write(*,*) 'stifbs ierr'
           return
         end if
 
 ! tally if we did or did not do the step
-       if (hdid==h) then
-        nok = nok+1
-       else
-        nbad = nbad+1
-       end if
+       ! stifbs advances x once on success, regardless of prior rejections.
+       nok = nok + 1
+       nstp = nok + nbad
 
 ! this is the normal exit point
        if ((x-stopp)*(stopp-start)>= 0.0d0) then
-        call burner_finish_substep(nstp, x, y, ierr)
+        call burner_finish_substep(step_id, x, y, ierr)
         return
        end if
 
@@ -187,7 +242,8 @@
 
       subroutine stifbs(y,dydx,nvar,x,htry,eps,yscal,hdid,hnext, &
             a,alf,epsold,first,kmax,kopt,nseq,nvold,xnew,scale,red, &
-            dens_dfdy,dmat,derivs,jakob,nstp,ierr)
+            dens_dfdy,dmat,derivs,jakob,nbad,ierr,have_jacobian,use_lapack,stats, &
+            species,masses,trace_tol,y0,check_tail)
 !
 ! for dense analytic jacobians, lu decomposition linear algebra
 !
@@ -217,8 +273,15 @@
          include 'burner_jakob.inc'
       end interface
 
+      logical, intent(in) :: have_jacobian, use_lapack
+      real(dp), optional, intent(in) :: masses(:)
+      integer, intent(in) :: species
+      logical, intent(in) :: check_tail
+      real(dp), intent(in) :: trace_tol, y0(:)
+      type(net_burn_stats), optional, intent(inout) :: stats
       logical          :: reduct
       integer          :: nvar
+      real(dp) :: previous_change(nvar), change, tail
       integer          :: i,iq,j,k,kk,km,i_errmax
       real(dp) :: y(:),dydx(:),x,htry,eps,yscal(:),hdid,hnext, &
                        eps1,errmax,fact,h,work,wrkmin,xest,err(kmaxx), &
@@ -228,7 +291,8 @@
                         redmin = 0.7d0, tiny = 1.0d-30, &
                         scalmx = 0.1d0)
 
-      integer          :: nstp, ierr2
+      integer, intent(inout) :: nbad
+      integer :: ierr2
 
       ierr = 0
 
@@ -274,7 +338,7 @@
       end do
 
 ! get the dense jacobian in dens_dfdy
-      call jakob(x,y,dens_dfdy,nvar,ierr)
+      if (.not. have_jacobian) call jakob(x,y,dens_dfdy,nvar,ierr)
       if (ierr /= 0) then
          if (dbg) write(*,*) 'jakob failed in stifbs'
          return
@@ -307,9 +371,11 @@
 
        call simpr( &
           ysav,dydx,nvar,x,h,nseq(k),yseq,dens_dfdy,dmat, &
-          derivs,ierr)
+          derivs,ierr,use_lapack,stats,species)
        if (ierr /= 0) then
 
+         nbad = nbad + 1
+         if (present(stats)) stats% reductions = stats% reductions + 1
          h      = h * 0.1d0
          i_errmax = 0
          reduct = .true.
@@ -331,6 +397,21 @@
         do i=1,nvar
 !        errmax = max(errmax,abs(yerr(i)/yscal(i)))
          dum = abs(yerr(i)/yscal(i))
+         if (check_tail) then
+            ! The last correction in net_pzextr is (nseq(1)/nseq(k))**2
+            ! times the change between successive diagonal extrapolants.
+            ! It can be small even when the sequence is converging slowly.
+            ! Estimate a geometric tail for each isotope. When the tail
+            ! would exceed the last change, use that change as the test.
+            change = dum*(real(nseq(k),dp)/nseq(1))**2
+            if (k > 2) then
+               tail = change
+               if (change < 0.5d0*previous_change(i)) &
+                  tail = change*(change/(previous_change(i)-change))
+               dum = max(dum,tail)
+            end if
+            previous_change(i) = change
+         end if
          if (dum >= errmax) then
           errmax = dum
           i_errmax = i
@@ -338,6 +419,12 @@
         end do
 
         errmax = errmax/eps
+        if (trace_tol > 0d0) then
+           ! Test the negative mass and the mass of the state that would
+           ! be committed, relative to the start of the whole interval.
+           errmax = max(errmax, -dot_product(masses,min(y(:species),0d0))/trace_tol, &
+              abs(dot_product(masses,max(y(:species),0d0)-y0(:species)))/trace_tol)
+        end if
         km = k - 1
         err(km) = pow(errmax/safe1,1.0d0/(2*km+1))
        end if
@@ -370,7 +457,9 @@
       end do
 
 ! reduce stepsize by at least redmin and at most redmax
-03    red    = min(red,redmin)
+03    nbad = nbad + 1
+      if (present(stats)) stats% reductions = stats% reductions + 1
+      red    = min(red,redmin)
       red    = max(red,redmax)
       h      = h * red
       i = i_errmax
@@ -382,6 +471,9 @@
 
 ! successful step; get optimal row for convergence and corresponding stepsize
 04    x = xnew
+      ! Remove only accepted, tolerance-bounded negative roundoff. No
+      ! intermediate midpoint or extrapolation tableau entry is clipped.
+      if (trace_tol > 0d0) y(:species) = max(y(:species),0d0)
       hdid = h
       first = .false.
       wrkmin = 1.0d35
@@ -408,9 +500,34 @@
       end subroutine stifbs
 
 
+      subroutine midpoint_derivs(x,y,f,nvar,species,jac,derivs,ierr)
+         ! The modified midpoint recurrence must retain its signed state.
+         ! Evaluate f(P) at an admissible composition, then extend it by
+         ! J*(y-P) using the Jacobian frozen for this semi-implicit step.
+         ! Any extra state variable (e.g. ln T) is left untouched.
+         integer, intent(in) :: nvar, species
+         real(dp), intent(in) :: y(:),jac(:,:)
+         real(dp) :: x, f(:)
+         integer, intent(out) :: ierr
+         interface
+            include 'burner_derivs.inc'
+         end interface
+         real(dp) :: projected(nvar),delta
+         integer :: j
+         projected = y
+         projected(:species) = min(1d0,max(y(:species),1d-30))
+         call derivs(x,projected,f,nvar,ierr)
+         if (ierr /= 0) return
+         do j=1,species
+            delta = y(j)-projected(j)
+            if (delta /= 0d0) f = f + delta*jac(:,j)
+         end do
+      end subroutine midpoint_derivs
+
+
       subroutine simpr( &
          y,dydx,nvar,xs,htot,nstep,yout,dens_dfdy,dmat, &
-         derivs,ierr)
+         derivs,ierr,use_lapack,stats,species)
 !
       real(dp) :: dens_dfdy(:,:),dmat(:,:)
 
@@ -420,6 +537,10 @@
 
       integer, intent(out) :: ierr
 
+      logical, intent(in) :: use_lapack
+      type(net_burn_stats), optional, intent(inout) :: stats
+      integer(i8) :: tick, done, hz
+      integer, intent(in) :: species
       integer          :: nvar,nstep
       integer          :: i,j,nn,ii
       real(dp) :: y(:),dydx(:),xs,htot, &
@@ -445,9 +566,20 @@
       end do
 
 !..factor the matrix
-      call my_getf2(nvar, dmat, nvar, indx, ierr)
+      if (present(stats)) call system_clock(tick,hz)
+      if (use_lapack) then
+         ! Same partial-pivoting convention as my_getrs1.
+         call dgetrf(nvar, nvar, dmat, nvar, indx, ierr)
+      else
+         call my_getf2(nvar, dmat, nvar, indx, ierr)
+      end if
+      if (present(stats)) then
+         call system_clock(done)
+         stats% factorizations = stats% factorizations + 1
+         stats% lu_seconds = stats% lu_seconds + real(done-tick,dp)/hz
+      end if
       if (ierr /= 0) then
-         if (dbg) write(*,*) 'my_getf2 failed in simpr'
+         if (dbg) write(*,*) 'LU factorization failed in simpr'
          return
       end if
 
@@ -503,7 +635,7 @@
       end do
 
       x = xs + h
-      call derivs(x,ytemp,yout,nvar,ierr)
+      call midpoint_derivs(x,ytemp,yout,nvar,species,dens_dfdy,derivs,ierr)
       if (ierr /= 0) then
          if (dbg) write(*,*) 'init derivs failed in simpr'
          return
@@ -538,7 +670,7 @@
        end do
 
        x = x + h
-       call derivs(x,ytemp,yout,nvar,ierr)
+       call midpoint_derivs(x,ytemp,yout,nvar,species,dens_dfdy,derivs,ierr)
        if (ierr /= 0) then
          if (dbg) write(*,*) 'derivs failed in simpr general step'
          return

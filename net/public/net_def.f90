@@ -23,6 +23,27 @@
 
       implicit none
 
+      ! Optional settings for a built-in, fixed-temperature, closed burn.
+      ! The conservative method derives its first step from f, J and eps.
+      ! Retry with the original starting step without losing its error checks.
+      type net_burn_options
+         logical :: conservative = .false.
+         logical :: use_original_start = .false.
+         logical :: use_lapack = .false.
+         logical :: combined_derivs = .false.
+         logical :: eta_only = .false.
+         logical :: cache_rates = .false.
+         logical :: compensated = .false.
+      end type net_burn_options
+
+      ! Per-call diagnostics. Only time factorizations when requested.
+      type net_burn_stats
+         integer :: factorizations = 0
+         integer :: reductions = 0
+         real(dp) :: first_step = 0d0
+         real(dp) :: lu_seconds = 0d0
+      end type net_burn_stats
+
       ! reaction_kind array in Net_General_Info
          integer, parameter :: neut_kind = 1  ! involves neut but no prot
          integer, parameter :: prot_kind = neut_kind + 1  ! involves prot and perhaps neut

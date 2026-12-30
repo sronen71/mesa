@@ -322,6 +322,74 @@ contains
       end subroutine check
    end subroutine check_reactants
 
+   subroutine check_thermal_burn()
+      ! With one alpha capture, no neutrino losses and constant heat capacity,
+      ! the temperature increment is fixed by the oxygen produced. A request
+      ! for abundances alone can silently omit all of this heating.
+      use chem_lib, only: basic_composition_info
+      real(dp), parameter :: temp = 1d9, rho = 1d5, heat_capacity = 1d9
+      real(dp), target :: scale(num_reactions)
+      real(dp), pointer :: factors(:)
+      real(dp) :: xf(species), cats(num_categories), logtf, heat, drho, dt, loss, dt_burn
+      real(dp) :: xh, xhe, mc, total, predicted, observed, expected_cats(num_categories)
+      integer :: ir, info, nfcn, njac, nstep, naccpt, nrejct
+      type(net_info) :: n
+
+      ir = get_rates_reaction_id('r_c12_ag_o16')
+      if (ir < 1) call mesa_error(__FILE__, __LINE__, 'unknown alpha capture')
+      if (reaction_table(ir) < 1) call mesa_error(__FILE__, __LINE__, 'missing alpha capture')
+      factors => scale
+      scale = 0d0
+      scale(reaction_table(ir)) = 1d0
+      xin = 0d0
+      xin(net_iso(ihe4)) = 0.25d0
+      xin(net_iso(ic12)) = 0.75d0
+      call basic_composition_info(species, chem_id, xin, xh, xhe, z, abar, zbar, z2bar, z53bar, ye, mc, total)
+      call net_get(net_handle, .false., n, species, num_reactions, xin, temp, log10(temp), rho, log10(rho), &
+                   abar, zbar, z2bar, ye, 0d0, 0d0, 0d0, factors, 0d0, std_reaction_Qs, std_reaction_neuQs, &
+                   heat, drho, dt, d_eps_nuc_dx, dxdt, d_dxdt_dRho, d_dxdt_dT, d_dxdt_dx, no_screening, &
+                   cats, loss, info)
+      if (info /= 0 .or. heat <= 0d0) call mesa_error(__FILE__, __LINE__, 'inactive alpha capture')
+      dt_burn = -0.01d0*xin(net_iso(ic12))/dxdt(net_iso(ic12))
+      expected_cats = cats
+      call net_get(net_handle, .true., n, species, num_reactions, xin, temp, log10(temp), rho, log10(rho), &
+                   abar, zbar, z2bar, ye, 0d0, 0d0, 0d0, factors, 0d0, std_reaction_Qs, std_reaction_neuQs, &
+                   observed, drho, dt, d_eps_nuc_dx, dxdt, d_dxdt_dRho, d_dxdt_dT, d_dxdt_dx, no_screening, &
+                   cats, loss, info)
+      if (info /= 0 .or. heat /= observed .or. any(cats /= expected_cats)) &
+         call mesa_error(__FILE__, __LINE__, 'heating changed when omitting the Jacobian')
+      call net_1_zone_burn_const_density(net_handle, -1, species, num_reactions, 0d0, dt_burn, &
+         xin, log10(temp), log10(rho), constant_cv, factors, 0d0, std_reaction_Qs, std_reaction_neuQs, &
+         no_screening, 0d0, 1000, 1d-8, 1d-8, .true., .false., .false., finish, &
+         xf, cats, logtf, heat, loss, nfcn, njac, nstep, naccpt, nrejct, info)
+      if (info /= 0) call mesa_error(__FILE__, __LINE__, 'evolving-temperature burn failed')
+      predicted = Qconv*std_reaction_Qs(ir)*xf(net_iso(io16))/16d0
+      observed = heat_capacity*(exp10(logtf) - temp)
+      if (.not. (predicted > 0d0 .and. abs(observed-predicted) < 1d-5*predicted)) then
+         write (*, *) 'oxygen yield and thermal energy', predicted, observed
+         call mesa_error(__FILE__, __LINE__, 'missing alpha capture heating')
+      end if
+   contains
+      subroutine constant_cv(handle, count, ids, iso, xa, d, ld, t, lt, cv, dc, et, de, ierr)
+         integer, intent(in) :: handle, count
+         integer, pointer :: ids(:), iso(:)
+         real(dp), intent(in) :: xa(:), d, ld, t, lt
+         real(dp), intent(out) :: cv, dc, et, de
+         integer, intent(out) :: ierr
+         cv = heat_capacity
+         dc = 0d0
+         et = 0d0
+         de = 0d0
+         ierr = 0
+      end subroutine constant_cv
+      subroutine finish(step, time, state, ierr)
+         integer, intent(in) :: step
+         real(dp), intent(in) :: time, state(:)
+         integer, intent(out) :: ierr
+         ierr = 0
+      end subroutine finish
+   end subroutine check_thermal_burn
+
    subroutine Create_Plot_Files(species, xin)
       use utils_lib, only: mkdir
       integer, intent(in) :: species

@@ -25,7 +25,7 @@
 
       use utils_lib, only: is_bad, fill_with_NaNs,fill_with_NaNs_2D
 
-      use net_burn_support, only: netint
+      use net_burn_support, only: netint, thermal_jacobian
       use net_approx21, only : num_reactions_func => num_reactions
 
       implicit none
@@ -261,7 +261,8 @@
          call netint( &
             start,stptry,stpmin,max_steps,stopp,ending_y, &
             eps,species,nvar,naccpt,nrejct,nstep,odescal,dens_dfdy,dmat, &
-            burner_derivs,burner_jakob,burner_finish_substep,ierr)
+            burner_derivs,burner_jakob,burner_finish_substep,ierr, &
+            masses=aion,closed=.not. associated(net_other_net_derivs))
          if (dbg) write(*,*) 'done netint'
          if (ierr /= 0) then
             return
@@ -270,6 +271,16 @@
          end if
 
          ! set burn_ergs according to change in abundances
+         ! The final midpoint differs from the accepted extrapolation.
+         ! Return endpoint categories and neutrino loss at the same state
+         ! used for the binding-energy change, including the final T.
+         block
+            real(dp) :: f_end(nvar), endpoint
+            endpoint = t_end
+            call burner_derivs(endpoint,ending_y,f_end,nvar,ierr)
+            if (ierr /= 0) return
+         end block
+
          burn_ergs = 0
          do i=1,species
             ending_x(i) = ending_y(i)*aion(i)
@@ -335,7 +346,7 @@
          subroutine jakob_or_derivs(time,y,f,dfdy,ierr)
             use chem_lib, only: basic_composition_info
             use net_eval, only: eval_net
-            use rates_def, only: rates_reaction_id_max, i_rate, i_rate_dT, i_rate_dRho
+            use rates_def, only: rates_reaction_id_max, i_rate, i_rate_dT, i_rate_dRho, rattab_thi, rattab_tlo
             use interp_1d_lib, only: interp_value
 
             real(dp) :: time, y(:), f(:)
@@ -346,21 +357,18 @@
             real(dp) :: eps_nuc
             real(dp) :: d_eps_nuc_dT
             real(dp) :: d_eps_nuc_dRho
-            real(dp) :: d_eps_nuc_dx(nvar)
-            real(dp) :: dxdt(nvar)
-            real(dp) :: d_dxdt_dRho(nvar)
-            real(dp) :: d_dxdt_dT(nvar)
-            real(dp) :: d_dxdt_dx(nvar, nvar)
-
-            logical ::  rates_only, dxdt_only, okay
-            integer :: i, j, k, ir
-
+            ! The last ODE variable is ln(T), not a nuclide. Pass exactly
+            ! species entries and a species-by-species abundance block.
+            real(dp) :: d_eps_nuc_dx(species), dxdt(species)
+            real(dp) :: d_dxdt_dRho(species), d_dxdt_dT(species)
+            real(dp) :: d_dxdt_dx(species,species)
+            logical :: rates_only, need_jacobian
+            integer :: i, j
             real(dp), pointer, dimension(:) :: actual_Qs, actual_neuQs
             real(dp) :: xsum
             logical, pointer :: from_weaklib(:)
-
-            real(dp), target :: x_a(nvar), dfdx_a(nvar,nvar)
-            real(dp), pointer :: x(:), dfdx(:,:)
+            real(dp), target :: x_a(species)
+            real(dp), pointer :: x(:)
             real(dp) :: d_eta_dlnRho
 
             include 'formats'
@@ -368,7 +376,6 @@
             ierr = 0
 
             x => x_a
-            dfdx => dfdx_a
 
             actual_Qs => null()
             actual_neuQs => null()
@@ -382,13 +389,20 @@
                   return
                   stop
                end if
-               y(i) = min(1.0d0, max(y(i),1.0d-30))
-               x(i) = y(i)*aion(i)
+               x(i) = min(1d0,max(y(i),1d-30))*aion(i)
                xsum = xsum + x(i)
             end do
             if (trace .and. xsum > 2) write(*,*) 'sum_x, time', xsum, time
 
             lgT = y(nvar)/ln10
+            ! A diverging intermediate extrapolation can leave the domain
+            ! of the rates and EOS by many decades. Reject that substep
+            ! before exponentiating, without clipping an accepted state.
+            if (is_bad(lgT) .or. lgT > max(starting_log10T,rattab_thi) .or. &
+                  lgT < min(starting_log10T,rattab_tlo)) then
+               ierr = -1
+               return
+            end if
             T = exp10(lgT)
 
             call basic_composition_info( &
@@ -418,13 +432,15 @@
             end if
 
             rates_only = .false.
-            dxdt_only = (size(dfdy,dim=1) == 0)
+            need_jacobian = size(dfdy,dim=1) > 0
 
             !write(*,1) 'eval_net lgT', lgT
 
             d_eta_dlnRho = 0d0
+            ! Even a midpoint needs the full heating rate for d ln(T)/dt.
+            ! Skip only derivatives. Do not use the fixed-T midpoint shortcut.
             call eval_net( &
-               n, g, rates_only, dxdt_only, &
+               n, g, rates_only, .not. need_jacobian, &
                species, num_reactions, g% num_wk_reactions, &
                x, T, lgT, rho, lgRho, &
                abar, zbar, z2bar, ye, eta, d_eta_dlnT, d_eta_dlnRho, &
@@ -462,7 +478,7 @@
                !f(nvar) = 0d0 ! TESTING
             end if
 
-            if (.not. dxdt_only) then
+            if (need_jacobian) then
                do j = 1, species
                   do i = 1, species
                      dfdy(i,j) = d_dxdt_dx(i,j)*aion(j)/aion(i)
@@ -472,19 +488,9 @@
                         call mesa_error(__FILE__,__LINE__,'jakob_or_derivs')
                      end if
                   end do
-                  !dfdy(j,nvar) = T*d_dxdt_dT(j) ! d_dxdt_dlnT
-                  dfdy(j,nvar) = 0d0  ! TESTING
-                  !if (j /= 22) dfdy(j,nvar) = 0d0 ! TESTING
-                  !if (j==5 .or. j==13 .or. j==14 .or. j==19 .or. j==20 .or. j==22) dfdy(j,nvar) = 0d0 ! TESTING
-                  !if (j== 11) dfdy(j,nvar) = 0d0 ! TESTING
                end do
-               do j = 1,species
-                  dfdy(nvar,j) = d_eps_nuc_dx(j)/(Cv*T)  ! d_lnT_dx(j)
-                  !dfdy(nvar,j) = 0d0 ! TESTING
-               end do
-               dfdy(nvar,nvar) = &
-                  d_eps_nuc_dT/Cv - (1d0 + d_Cv_dlnT/Cv)*eps_nuc/(Cv*T)
-               !dfdy(nvar,nvar) = -1d0 ! TESTING
+               call thermal_jacobian(aion, T, Cv, d_Cv_dlnT, eps_nuc, &
+                  d_eps_nuc_dx, d_eps_nuc_dT, d_dxdt_dT, dfdy)
                if (is_bad(dfdy(nvar,nvar))) then
                   ierr = -1
                   return

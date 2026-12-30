@@ -145,6 +145,7 @@ contains
 
       call change_net('lithium.net')
       call check_reactants()
+      call check_thermal_burn()
 
       if (.not. qt) write (*, *)
       if (.not. qt) write (*, *)

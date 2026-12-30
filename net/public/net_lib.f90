@@ -971,7 +971,7 @@
             use_pivoting, trace, dbg, burner_finish_substep, &
             ! results
             ending_x, eps_nuc_categories, avg_eps_nuc, eps_neu_total, &
-            nfcn, njac, nstep, naccpt, nrejct, ierr)
+            nfcn, njac, nstep, naccpt, nrejct, ierr, options, stats)
          use net_burn, only: burn_1_zone
          use net_def
          use chem_def, only: num_categories
@@ -1010,6 +1010,8 @@
          integer, intent(out) :: naccpt  ! number of accepted steps
          integer, intent(out) :: nrejct  ! number of rejected steps
          integer, intent(out) :: ierr
+         type(net_burn_options), optional, intent(in) :: options
+         type(net_burn_stats), optional, intent(out) :: stats
 
          call burn_1_zone( &
             net_handle, eos_handle, num_isos, num_reactions, t_start, t_end, starting_x, &
@@ -1019,7 +1021,7 @@
             stptry, max_steps, eps, odescal, &
             use_pivoting, trace, dbg, burner_finish_substep, &
             ending_x, eps_nuc_categories, avg_eps_nuc, eps_neu_total, &
-            nfcn, njac, nstep, naccpt, nrejct, ierr)
+            nfcn, njac, nstep, naccpt, nrejct, ierr, options, stats)
 
       end subroutine net_1_zone_burn
 

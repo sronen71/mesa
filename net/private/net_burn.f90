@@ -81,12 +81,13 @@
             stptry_in, max_steps, eps, odescal, &
             use_pivoting, trace, burn_dbg, burner_finish_substep, &
             ending_x, eps_nuc_categories, avg_eps_nuc, eps_neu_total, &
-            nfcn, njac, nstep, naccpt, nrejct, ierr)
+            nfcn, njac, nstep, naccpt, nrejct, ierr, options, stats)
          use num_def
          use num_lib
          use mtx_lib
          use mtx_def
-         use rates_def, only: rates_reaction_id_max, reaction_Name, reaction_categories
+         use rates_def, only: rates_reaction_id_max, reaction_Name, reaction_categories, &
+            reaction_ye_rho_exponents, other_screening
          use rates_lib, only: rates_reaction_id
          use net_initialize, only: setup_net_info
          use chem_lib, only: basic_composition_info, get_Q
@@ -128,6 +129,8 @@
          integer, intent(out) :: naccpt  ! number of accepted steps
          integer, intent(out) :: nrejct  ! number of rejected steps
          integer, intent(out) :: ierr
+         type(net_burn_options), optional, intent(in) :: options
+         type(net_burn_stats), optional, intent(out) :: stats
 
          type (Net_General_Info), pointer :: g
          integer :: ijac, lrd, lid, lout, i, j, ir, idid, sz
@@ -151,6 +154,9 @@
          logical :: dbg
 
          type (Net_Info) :: n
+         type(net_burn_options) :: opts
+         integer :: refresh(2), ye_range(2)
+         logical :: fixed_T_midpoint
 
          integer :: iwork, cid
 
@@ -242,11 +248,40 @@
          stptry = max(start * 1.0d-10,1.0d-16)
          stpmin = stptry * 1.0d-12
 
+         if (present(options)) then
+            if (ntimes == 1 .and. t_start == 0d0 .and. t_end > 0d0 .and. .not. g% doing_approx21) opts = options
+         end if
+         ! This Net_Info is private to one burn. Refresh all unscreened
+         ! rates on the first call, then the range containing every Ye
+         ! factor. Weaklib, screening, and special rates still run each time.
+         fixed_T_midpoint = .true.
+         refresh = [1, num_reactions]
+         ye_range = [num_reactions+1, 0]
+         ! A user hook may change the rates or distinguish derivative calls.
+         if (associated(net_other_net_derivs) .or. screening_mode == other_screening) then
+            opts% cache_rates = .false.
+            opts% compensated = .false.
+            opts% combined_derivs = .false.
+            opts% conservative = .false.
+         end if
+         if (opts% conservative) then
+            if (associated(dxdt_source_term)) opts% conservative = .false.
+         end if
+         if (opts% conservative) opts% combined_derivs = .true.
+         if (g% fill_arrays_with_NaNs) opts% cache_rates = .false.
+         if (opts% cache_rates) then
+            do i=1,num_reactions
+               if (reaction_ye_rho_exponents(1,g% reaction_id(i)) == 0) cycle
+               ye_range(1) = min(ye_range(1),i)
+               ye_range(2) = i
+            end do
+         end if
          if (dbg) write(*,*) 'call netint'
          call netint( &
             start,stptry,stpmin,max_steps,stopp,ending_y, &
             eps,species,species,naccpt,nrejct,nstep,odescal,dens_dfdy,dmat, &
-            burner_derivs,burner_jakob,burner_finish_substep,ierr)
+            burner_derivs,burner_jakob,burner_finish_substep,ierr,opts,stats,burner_combined,aion, &
+            closed=.not. associated(dxdt_source_term) .and. .not. associated(net_other_net_derivs))
          if (dbg) write(*,*) 'done netint'
          if (ierr /= 0) then
             return
@@ -254,11 +289,17 @@
             !stop
          end if
 
-         do i=1,species
-            ending_x(i) = ending_y(i)*aion(i)
-         end do
+         ! The final midpoint differs from the accepted extrapolation.
+         ! Return endpoint categories and neutrino loss at the same state
+         ! used for the binding-energy change, including the final T.
+         block
+            real(dp) :: f_end(species), endpoint
+            fixed_T_midpoint = .false.
+            endpoint = t_end
+            call burner_derivs(endpoint,ending_y,f_end,species,ierr)
+            if (ierr /= 0) return
+         end block
 
-         ! set burn_ergs according to change in abundances
          burn_ergs = 0
          do i=1,species
             ending_x(i) = ending_y(i)*aion(i)
@@ -273,6 +314,15 @@
          avg_eps_nuc = burn_ergs/(t_end - t_start) - eps_neu_total
 
       contains
+
+         ! The full Jacobian evaluation already produces dy/dt at this state.
+         ! Count each EOS/network evaluation once, as either nfcn or njac.
+         subroutine burner_combined(x,y,f,dfdy,ierr)
+            real(dp) :: x, y(:), f(:), dfdy(:,:)
+            integer, intent(out) :: ierr
+            njac = njac + 1
+            call jakob_or_derivs(x,y,f,dfdy,ierr)
+         end subroutine burner_combined
 
          subroutine burner_derivs(x,y,f,species,ierr)
             integer, intent(in) :: species
@@ -295,7 +345,6 @@
             nfcn = nfcn + 1
             dfdx => dfdx_arry
             call jakob_or_derivs(x,y,f,dfdx,ierr)
-            if (ierr /= 0) return
 
          end subroutine burner_derivs
 
@@ -328,7 +377,7 @@
             use rates_def, only: rates_reaction_id_max, i_rate, i_rate_dT, i_rate_dRho
             use interp_1d_lib, only: interp_value
             use eos_def, only: num_eos_basic_results, num_eos_d_dxa_results, i_eta
-            use eos_lib, only: eosDT_get
+            use eos_lib, only: eosDT_get, eosDT_get_eta
 
             real(dp) :: time, y(:), f(:)
             real(dp) :: dfdy(:,:)
@@ -401,8 +450,7 @@
                   return
                   stop
                end if
-               y(i) = min(1.0d0, max(y(i),1.0d-30))
-               x(i) = y(i)*aion(i)
+               x(i) = min(1d0,max(y(i),1d-30))*aion(i)
                xsum = xsum + x(i)
             end do
             if (trace .and. xsum > 2) write(*,*) 'sum_x, time', xsum, time
@@ -415,22 +463,31 @@
                abar, zbar, z2bar, z53bar, ye, mass_correction, sumx)
 
 
-            call eosDT_get( &
-               eos_handle, species, g% chem_id, g% net_iso, x, &
-               Rho, lgRho, T, lgT, &
-               res, d_dlnd, d_dlnT, d_dxa, ierr)
-            if (ierr /= 0) then
-               if (report_ierr) write(*,*) 'failed in eosDT_get'
-               return
+            if (opts% eta_only) then
+               call eosDT_get_eta(eos_handle, species, g% chem_id, g% net_iso, x, &
+                  Rho, lgRho, T, lgT, eta, d_eta_dlnRho, d_eta_dlnT, ierr)
+               if (ierr /= 0) return
+            else
+               call eosDT_get( &
+                  eos_handle, species, g% chem_id, g% net_iso, x, &
+                  Rho, lgRho, T, lgT, &
+                  res, d_dlnd, d_dlnT, d_dxa, ierr)
+               if (ierr /= 0) then
+                  if (report_ierr) write(*,*) 'failed in eosDT_get'
+                  return
+               end if
+               eta = res(i_eta)
+               d_eta_dlnT = d_dlnT(i_eta)
+               d_eta_dlnRho = d_dlnd(i_eta)
             end if
-            eta = res(i_eta)
-            d_eta_dlnT = d_dlnT(i_eta)
-            d_eta_dlnRho = d_dlnd(i_eta)
-
 
             rates_only = .false.
             dxdt_only = (size(dfdy,dim=1) == 0)
 
+            if (opts% cache_rates .and. (refresh(1) > 1 .or. refresh(2) < num_reactions)) then
+               if (T /= n% temp .or. rho /= n% rho .or. lgT /= n% logT .or. &
+                     any(rate_factors /= n% rate_factors)) refresh = [1, num_reactions]
+            end if
             call eval_net( &
                n, g, rates_only, dxdt_only, &
                species, num_reactions, g% num_wk_reactions, &
@@ -442,7 +499,12 @@
                dxdt, d_dxdt_dRho, d_dxdt_dT, d_dxdt_dx,  &
                screening_mode, &
                eps_nuc_categories, eps_neu_total, &
-               actual_Qs, actual_neuQs, from_weaklib, .false., ierr)
+               actual_Qs, actual_neuQs, from_weaklib, .false., ierr, refresh, opts% compensated, fixed_T_midpoint)
+            if (ierr /= 0) then
+               refresh = [1, num_reactions]
+               return
+            end if
+            if (opts% cache_rates) refresh = ye_range
 
             if (size(f,dim=1) > 0) then
                do j = 1, species

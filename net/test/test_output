@@ -194,10 +194,10 @@
  test_one_zone_burn_small_net
                                       number of species          21
                                  large final abundances    1.0000000000000000D-02
-                                                    c12           1    9.8714332077632438D-01
-                                                    he4           2    1.2802288493829255D-02
+                                                    c12           1    9.8714342562139956D-01
+                                                    he4           2    1.2802183756794460D-02
 
-                                                   xsum    1.0000000000006921D+00
+                                                   xsum    9.9999999999999822D-01
 
 
  test_one_zone_burn_const_P
