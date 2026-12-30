@@ -42,7 +42,7 @@
          integer :: nz, nvar, species, ierr, k
          integer(i8) :: time0
          logical :: do_chem
-         real(dp) :: dt, tol_correction_norm, tol_max_correction, total
+         real(dp) :: dt, tol_correction_norm, tol_max_correction, total, timing_before
 
          include 'formats'
 
@@ -66,7 +66,7 @@
             if (do_struct_burn_mix /= keep_going) return
          end if
 
-         if (s% doing_timing) call start_time(s, time0, total)
+         if (s% doing_timing) call start_time(s, time0, timing_before)
 
          s% doing_struct_burn_mix = .true.
          nz = s% nz
@@ -203,7 +203,7 @@
 
          s% solver_iter = 0  ! to indicate that no longer doing solver iterations
          s% doing_struct_burn_mix = .false.
-         if (s% doing_timing) call update_time(s, time0, total, s% time_struct_burn_mix)
+         if (s% doing_timing) call update_time(s, time0, timing_before, s% time_struct_burn_mix)
 
          contains
 
