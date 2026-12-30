@@ -74,16 +74,23 @@ residuals in both solvers. All such rows with relative error at least
 0.99 had scales (|A||x|+|b|) below 4e-21. Trace abundances need an
 absolute error criterion. No long-run equivalence has been established.
 
-The serial solver wins for one core per model, with 10.96x and 10.53x
-matrix speedups. With eight cores available, the OpenBLAS BCYCLIC
-prototype wins by about 1.8x over serial Thomas. Benchmark concurrent
-tracks under a memory budget before choosing a default. For one star,
-try independent contiguous groups of zones with a reduced interface
+On one core, structured Thomas reduced elapsed time per matrix by factors
+of 10.96 and 10.53 relative to MESA. Eight-thread OpenBLAS BCYCLIC
+finished each solve about 1.8 times faster than serial Thomas. These
+timings do not rank the methods by CPU-hours. Compare
+[CPU-hours to the same physical endpoint](README.md#how-to-compare-solvers)
+at matched spatial and temporal accuracy. The captured matrices hold the
+mesh fixed to isolate the linear solve. In evolution runs, let the zone
+count and timesteps vary and check that the methods recover the same
+burning fronts and event times under [independent refinement](README.md#proposed-experiment-with-adaptive-meshes-and-timesteps).
+Include remapping, iterations and retries in the cost. Run one star at a time
+on the [same 20 cores](README.md#fixed-cpu-configuration) for each solver.
+Try independent contiguous groups of zones with a reduced interface
 solve. Check pivot failures, solve residuals and retries before adopting
 any new elimination order.
 
-For an unchanged workload with matrix fraction f and matrix speedup R,
-the overall speedup is 1/(1-f+f/R). Taking R=9 and the earlier eight-thread
+For an unchanged workload with elapsed-time matrix fraction f and matrix
+speedup R, the elapsed-time speedup is 1/(1-f+f/R). Taking R=9 and the earlier eight-thread
 fractions, the estimates are 3.24x and 1.69x. These are hypothetical.
 The measured one-thread factors cannot be used with eight-thread fractions.
 
@@ -100,8 +107,11 @@ The measured one-thread factors cannot be used with eight-thread fractions.
   collapse. [Laplace et al. 2024](https://arxiv.org/pdf/2409.02058#page=6)
   found about 5% lower final central entropy for their three 128-isotope
   comparisons. That measures sensitivity to the network choice. Solver accuracy needs independent tests.
-* [Sengupta et al.](https://zenodo.org/records/17605468) already enable
-  split burning in their archived setup. An on/off test needs the same
-  initial profile, network, resolution, physical endpoint and stopping
-  criteria. Compare failures, retries, energy conservation and pre-collapse
-  profiles in addition to elapsed time.
+* [Sengupta et al.](https://arxiv.org/pdf/2508.04497#page=4) describe
+  hydrodynamics and time-dependent convection. Their paper alone does
+  not establish the precise burning solver settings. For a splitting
+  experiment, use our own checkpoint, identical networks and a common
+  physical endpoint that includes several pulsations.
+  Match spatial and temporal accuracy while allowing different mesh sizes
+  and step counts. Compare CPU-hours, elapsed stellar time, energy conservation
+  and pre-collapse profiles at that endpoint. Report failures and retries.

@@ -9,7 +9,11 @@ out=$(cd "$1" && pwd)
 cd "$out"
 mkdir -p star/private
 cp "$MESA_DIR"/star/private/{star_bcyclic,struct_burn_mix}.f90 star/private/
-git apply "$here/timing.diff" "$here/openblas.diff"
+# Apply only to the copies, including when out is inside the MESA tree.
+if ! grep -q "time0, timing_before" star/private/struct_burn_mix.f90; then
+    patch -p1 < "$here/timing.diff"
+fi
+patch -p1 < "$here/openblas.diff"
 grep -q "call scipy_dgemm" star/private/star_bcyclic.f90
 grep -q "time0, timing_before" star/private/struct_burn_mix.f90
 includes=()
