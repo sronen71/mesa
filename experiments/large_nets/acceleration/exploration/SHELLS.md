@@ -31,3 +31,31 @@ python3 "$X/test_shells.py"
 python3 "$X/shells.py" continuous_shells.csv "$RUN128" "$RUN204"
 python3 "$X/shells.py" archive_shells.csv "$SERIES"/{single,binary}-20-final.npz
 ```
+
+## Short changes to convection and boundary mixing
+
+[The sensitivity pilot](results/boundary.csv) starts at the 20 M☉ early-iron checkpoints with 128 and 204 isotopes. Hold the mass grid fixed, keep the 1 GK split, and advance 64 s. Compare steady Cox and time-dependent convection with all overshooting switched off. Then enable the existing test-suite overshoot rules with Cox. Each test uses a 32 s time cap, a 16 s cap and a perturbation to 32.3125 s. The perturbation advances the first step by five representable age increments, about 1%. The second step ends at the original target. This perturbation measures sensitivity and is never used to select a faster initial step.
+
+| Comparison | Final heating profile difference, 128 and 204 | Largest change in any mass fraction |
+|---|---:|---:|
+| Perturb first step within each prescription | 0.25–0.27% | 0.00031 |
+| Halve step within each prescription | 22.6–35.2% | 0.0544 |
+| TDC versus Cox, no overshoot, 16 s cap | 24.7% | 0.0105 |
+| Enable overshoot with Cox, 16 s cap | 12.4% | 0.0371 |
+
+Heating differences are mass-weighted profile L¹ relative to the first named CSV run. Here the fixed-mesh boundary between the dominant isotopes stayed put. The presence of convection within the silicon layer varied. No contact occurred. At the finer cap the differences between convection prescriptions are comparable to the effects of timestep refinement. The short interval does not allow the physics to adjust before a merger, and offers no basis for selecting a physics prescription or claiming a change to the projected speed.
+
+For each network, run the following from a fresh folder in the same hybrid environment. The [boundary driver](boundary_run.py) overrides the four test-suite overshoot rules. The comparison checks the effective input assignments before measuring the differences.
+
+```bash
+for case in Cox-off TDC-off Cox-normal; do
+  driver=boundary_run
+  if [[ $case == Cox-normal ]]; then driver=profile_run; fi
+  for h in 32 16 32.3125; do
+    python3 "$X/$driver.py" hot "boundary-$N-$case-$h" "$BIN" --net "$N" --same-network \
+       --model "$MODEL" --mode combined --split 1e9 --mesh fixed --mlt "${case%-*}" \
+       --dt "$h" --steps 12 --duration 64
+  done
+done
+python3 "$X/boundary_check.py" boundary.csv  # after both networks
+```
