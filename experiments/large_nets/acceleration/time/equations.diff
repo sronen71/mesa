@@ -1,0 +1,143 @@
+--- a/evolve.f90
++++ b/evolve.f90
+@@ -19,4 +19,5 @@
+ 
+       module evolve
++      use stellar_bdf_test
+ 
+       use star_private_def
+@@ -1317,4 +1318,5 @@
+                s% total_non_nuc_neu_cooling = dt*0.5d0* &
+                   sum((s% non_nuc_neu(1:nz) + s% non_nuc_neu_start(1:nz))*s% dm(1:nz))
++               if (bd_on) s% total_non_nuc_neu_cooling = dt*dot_product(s% dm(1:nz), s% non_nuc_neu(1:nz))
+                s% total_irradiation_heating = &
+                   dt*dot_product(s% dm(1:nz), s% irradiation_heat(1:nz))
+@@ -1409,4 +1411,5 @@
+                - phase2_work
+ 
++            call bd_energy(s, phase2_sources_and_sinks)
+             s% total_energy_sources_and_sinks = &
+                phase1_sources_and_sinks + phase2_sources_and_sinks
+--- a/hydro_chem_eqns.f90
++++ b/hydro_chem_eqns.f90
+@@ -19,4 +19,5 @@
+ 
+       module hydro_chem_eqns
++      use stellar_bdf_test
+ 
+       use star_private_def
+@@ -110,4 +111,5 @@
+ 
+             dxdt_actual = s% xa_sub_xa_start(j,k)/s% dt
++            if (bd_on) dxdt_actual = (bd_a*s% xa_sub_xa_start(j,k) - bd_b*bd_dx(j,k))/s% dt
+ 
+             doing_op_split_burn = s% op_split_burn .and. s% T_start(k) >= s% op_split_burn_min_T
+@@ -155,5 +157,5 @@
+             ! all rows and every derivative that acts on that direction.
+             if (.not. s% defer_chem_derivatives) then
+-               call e00(s, i, i, k, nvar, -1d0/eqn_scale/s% dt)
++               call e00(s, i, i, k, nvar, -bd_a/eqn_scale/s% dt)
+             end if
+ 
+--- a/hydro_energy.f90
++++ b/hydro_energy.f90
+@@ -19,4 +19,5 @@
+ 
+       module hydro_energy
++      use stellar_bdf_test
+ 
+       use star_private_def
+@@ -86,4 +87,5 @@
+ 
+          call setup_eps_grav(ierr); if (ierr /= 0) return  ! do this first - it sets eps_grav_form
++         if (bd_on .and. eps_grav_form) error stop 'cannot use eps_grav'
+          call setup_de_dt_and_friends(ierr); if (ierr /= 0) return
+          call setup_dwork_dm(ierr); if (ierr /= 0) return
+@@ -260,4 +262,9 @@
+             non_nuc_neu_ad%d1Array(i_lnT_00) = 0.5d0*s% d_nonnucneu_dlnT(k)
+ 
++            if (bd_on) then
++               non_nuc_neu_ad%val = s% non_nuc_neu(k)
++               non_nuc_neu_ad%d1Array(i_lnd_00) = s% d_nonnucneu_dlnd(k)
++               non_nuc_neu_ad%d1Array(i_lnT_00) = s% d_nonnucneu_dlnT(k)
++            end if
+             extra_heat_ad = s% extra_heat(k)
+ 
+@@ -457,4 +464,9 @@
+                d_de_dt_dlnd = s% dE_dRho_for_partials(k)*s% rho(k)/dt
+                d_de_dt_dlnT = s% Cv_for_partials(k)*s% T(k)/dt
++               if (bd_on) then
++                  de_dt = (bd_a*(s% energy(k)-s% energy_start(k))-bd_b*bd_de(k))/dt
++                  d_de_dt_dlnd = bd_a*d_de_dt_dlnd
++                  d_de_dt_dlnT = bd_a*d_de_dt_dlnT
++               end if
+                de_dt_ad = 0d0
+                de_dt_ad%val = de_dt
+@@ -468,4 +480,12 @@
+                   if (s% report_ierr) write(*,2) 'failed in get_dke_dt_dpe_dt', k
+                   return
++               end if
++               if (bd_on) then
++                  dke_dt = bd_a*dke_dt - bd_b*bd_dke(k)/dt
++                  dpe_dt = bd_a*dpe_dt - bd_b*bd_dpe(k)/dt
++                  d_dkedt_dv00 = bd_a*d_dkedt_dv00
++                  d_dkedt_dvp1 = bd_a*d_dkedt_dvp1
++                  d_dpedt_dlnR00 = bd_a*d_dpedt_dlnR00
++                  d_dpedt_dlnRp1 = bd_a*d_dpedt_dlnRp1
+                end if
+                dke_dt_ad = 0d0
+@@ -512,5 +532,5 @@
+             if (.not. eps_grav_form) then
+                do j=1,s% species
+-                  dequ = -scal*(s%energy(k)/dt)*s% dlnE_dxa_for_partials(j,k)
++                  dequ = -bd_a*scal*(s%energy(k)/dt)*s% dlnE_dxa_for_partials(j,k)
+                   if (checking) call check_dequ(dequ,'dlnE_dxa_for_partials')
+                   dxa00(j) = dxa00(j) + dequ
+@@ -840,5 +860,6 @@
+          else
+             u_face_ad%val = (s% r(k) - s% r_start(k))/s% dt
+-            u_face_ad%d1Array(i_lnR_00) = s% r(k)/s% dt
++            if (bd_on) u_face_ad%val = (bd_a*(s% r(k)-s% r_start(k)) - bd_b*bd_dr(k))/s% dt
++            u_face_ad%d1Array(i_lnR_00) = bd_a*s% r(k)/s% dt
+          end if
+ 
+--- a/hydro_momentum.f90
++++ b/hydro_momentum.f90
+@@ -19,4 +19,5 @@
+ 
+       module hydro_momentum
++      use stellar_bdf_test
+ 
+       use star_private_def
+@@ -414,5 +415,6 @@
+             if (local_v_flag) then
+                accel = s% dxh_v(k)/s% dt
+-               d_accel_dv = 1d0/s% dt
++               if (bd_on) accel = (bd_a*s% dxh_v(k) - bd_b*bd_dv(k))/s% dt
++               d_accel_dv = bd_a/s% dt
+             else  ! assume vstart(k) = 0 and
+                ! constant acceleration dv_dt so vfinal(k) = dv_dt*dt
+@@ -592,4 +594,5 @@
+          v00 = wrap_opt_time_center_v_00(s,k)
+          dr_div_r0_expected = v00*s% dt/s% r_start(k)
++         if (bd_on) dr_div_r0_actual = bd_a*dr_div_r0_actual - bd_b*bd_dr(k)/s% r_start(k)
+          resid_ad = dr_div_r0_expected - dr_div_r0_actual
+ 
+--- a/struct_burn_mix.f90
++++ b/struct_burn_mix.f90
+@@ -19,4 +19,5 @@
+ 
+       module struct_burn_mix
++      use stellar_bdf_test
+ 
+       use star_private_def
+@@ -165,7 +166,9 @@
+ 
+          if (s% trace_evolve) write(*,*) 'call solver'
++         call bd_begin(s)
+          do_struct_burn_mix = do_solver_converge( &
+             s, nvar, skip_global_corr_coeff_limit, &
+             tol_correction_norm, tol_max_correction)
++         if (do_struct_burn_mix == keep_going) call bd_finish(s)
+          if (s% trace_evolve) write(*,*) 'done solver'
+ 

@@ -1,0 +1,19 @@
+--- a/star/private/adjust_xyz.f90
++++ b/star/private/adjust_xyz.f90
+@@ -382,6 +382,16 @@
+             end if
+          end do
+ 
++         ! Approximate networks can store protons separately from 1H.
++         ! Merge the two representations of the same nuclide before the
++         ! element totals are rescaled. Otherwise, when all the remaining
++         ! hydrogen is in prot, it can end up in the last network isotope.
++         if (s% x_logical_ctrl(95) .and. old_net_iso(iprot) > 0 .and. &
++               s% net_iso(iprot) == 0 .and. s% net_iso(ih1) > 0) then
++            j = s% net_iso(ih1)
++            xa_new(j,k) = xa_new(j,k) + xa_startv(old_net_iso(iprot),k)
++         end if
++
+          total_neut = 0
+          total_h = 0
+          total_he = 0
