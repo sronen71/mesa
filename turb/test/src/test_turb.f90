@@ -8,6 +8,7 @@ program test_turb
    implicit none
 
    call check_efficient_MLT_scaling()
+   call check_mlt_precision()
    call check_TDC()
    call compare_TDC_and_Cox_MLT()
 
@@ -164,6 +165,52 @@ contains
       write (*, 1) 'MLT: Y, conv_vel_start, conv_vel, Gamma', Y_face%val, conv_vel_start, conv_vel%val, Gamma%val
 
    end subroutine compare_TDC_and_Cox_MLT
+
+   subroutine check_mlt_precision()
+      use const_def, only: clight, crad, convective_mixing, no_mixing
+      type(auto_diff_real_star_order1) :: chiT, chiRho, Cp, grav, Lambda, rho, P, T, opacity, gradr, grada, gradL
+      type(auto_diff_real_star_order1) :: Gamma, gradT, Y_face, conv_vel, D
+      integer :: mixing_type, ierr
+      real(dp) :: a_unit
+      ! A, gradr, gradL and a0 from a 7.45 GK silicon core. The remaining
+      ! inputs are scaled to reproduce the same dimensionless Cox cubic.
+      chiT = 1d0
+      chiRho = 1d0
+      T = 7.452314937296050d9
+      rho = 1.729900833083255d9
+      grav = 2d10
+      P = 4.1d26
+      Lambda = P/(rho*grav)
+      opacity = 1d-4
+      grada = 0.26d0
+      gradL = 2.905542192117711d-1
+      gradr = 4.325292172598053d13
+      gradr%d1Array(1) = 1d0
+      a_unit = grav%val*Lambda%val**2*rho%val*sqrt(rho%val/(2*P%val))/9d0 / &
+               ((4d0/3d0*crad*clight)*T%val**3/(opacity%val*rho%val))
+      Cp = 8.357979072815623d11/a_unit
+      call set_MLT('Cox', 1d0, 0d0, 0d0, chiT, chiRho, Cp, grav, Lambda, rho, P, T, opacity, &
+                   gradr, grada, gradL, Gamma, gradT, Y_face, conv_vel, D, mixing_type, 1d99, ierr)
+      if (ierr /= 0 .or. mixing_type /= convective_mixing) error stop 'MLT efficient branch'
+      ! Solve g + g^2 + a0*g^3 = A^2*(gradr-gradL) in high precision.
+      ! dgradT/dgradr = (1+2g)/(1+2g+3*a0*g^2) by implicit differentiation.
+      if (.not. (abs(gradT%val - 8.378180990796745d0) < 1d-12)) error stop 'MLT gradient'
+      if (.not. (abs(gradT%d1Array(1)/1.2465634611261991d-13 - 1d0) < 1d-12)) error stop 'MLT derivative'
+      if (.not. (abs(Gamma%val/2.3769050316029224d12 - 1d0) < 1d-12)) error stop 'MLT cubic'
+
+      ! For extremely weak convection the linear term determines Gamma.
+      Cp = 1d-9/a_unit
+      gradr = gradL + 0.5d0
+      call set_MLT('Cox', 1d0, 0d0, 0d0, chiT, chiRho, Cp, grav, Lambda, rho, P, T, opacity, &
+                   gradr, grada, gradL, Gamma, gradT, Y_face, conv_vel, D, mixing_type, 1d99, ierr)
+      if (ierr /= 0 .or. .not. (abs(Gamma%val/5d-19-1d0) < 1d-12)) error stop 'MLT small root'
+      if (mixing_type /= convective_mixing) error stop 'MLT inefficient branch'
+      gradr = gradL - 0.5d0
+      call set_MLT('Cox', 1d0, 0d0, 0d0, chiT, chiRho, Cp, grav, Lambda, rho, P, T, opacity, &
+                   gradr, grada, gradL, Gamma, gradT, Y_face, conv_vel, D, mixing_type, 1d99, ierr)
+      if (ierr /= 0 .or. mixing_type /= no_mixing .or. D%val /= 0 .or. gradT%val /= gradr%val) &
+         error stop 'MLT radiative branch'
+   end subroutine check_mlt_precision
 
    subroutine check_TDC()
       real(dp) :: mixing_length_alpha, conv_vel_start

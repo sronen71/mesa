@@ -54,7 +54,8 @@ contains
                      Henyey_MLT_y_param, chiT, chiRho, Cp, grav, Lambda, rho, &
                      P, T, opacity, gradr, grada, gradL, Gamma, gradT, Y_face, &
                      conv_vel, D, mixing_type, max_conv_vel, ierr)
-      use const_def, only: dp, clight, convective_mixing, crad, two_13, four_13, one_third
+      use const_def, only: dp, clight, convective_mixing, crad, no_mixing, one_third
+      use math_lib, only: pow
       use num_lib
       use utils_lib
       use auto_diff
@@ -64,12 +65,15 @@ contains
       type(auto_diff_real_star_order1), intent(out) :: Gamma, gradT, Y_face, conv_vel, D
       integer, intent(out) :: mixing_type, ierr
 
-      real(dp) :: ff1, ff2, ff3, ff4
+      real(dp) :: ff1, ff2, ff3, ff4, g, derivative, change
+      integer :: iter
       type(auto_diff_real_star_order1) :: &
          Q, omega, a0, ff4_omega2_plus_1, A_1, A_2, &
-         A_numerator, A_denom, A, Bcubed, delta, Zeta, &
-         f, f0, f1, f2, radiative_conductivity, convective_conductivity, csound
+         A_numerator, A_denom, A, delta, &
+         radiative_conductivity, convective_conductivity
       include 'formats'
+      ierr = 0
+      mixing_type = no_mixing
       if (gradr > gradL) then
          ! Convection zone
 
@@ -118,33 +122,32 @@ contains
             A = A_numerator/A_denom
          end if
 
-         ! 'B' param  C&G 14.81
-         Bcubed = (pow2(A)/a0)*(gradr - gradL)
-
-         ! now solve cubic equation for convective efficiency, Gamma
-         ! a0*Gamma^3 + Gamma^2 + Gamma - a0*Bcubed == 0   C&G 14.82,
-         ! leave it to Mathematica to find an expression for the root we want
-         delta = a0*Bcubed
-         f = -2d0 + 9d0*a0 + 27d0*a0*a0*delta
-         if (f > 1d100) then
-            f0 = f
-         else
-            f0 = pow2(f) + 4d0*(-1d0 + 3d0*a0)*(-1d0 + 3d0*a0)*(-1d0 + 3d0*a0)
-            if (f0 <= 0d0) then
-               f0 = f
-            else
-               f0 = sqrt(f0)
-            end if
+         ! Solve g + g^2 + a0*g^3 = A^2*(gradr - gradL) (C&G 14.82).
+         ! Each positive term gives an upper bound on the unique positive
+         ! root. Start at the smallest bound, then use monotone Newton on
+         ! this convex function. The relative correction avoids g^3, even
+         ! when radiative and convective conductivities differ enormously.
+         delta = pow2(A)*(gradr - gradL)
+         if (delta%val <= 0d0 .or. a0%val <= 0d0 .or. is_bad(delta%val) .or. is_bad(a0%val)) then
+            ierr = -1
+            return
          end if
-         f1 = -2d0 + 9d0*a0 + 27d0*a0*a0*delta + f0
-         if (f1 <= 0d0) return
-         f1 = pow(f1,one_third)
-         f2 = 2d0*two_13*(1d0 - 3d0*a0) / f1
-         Gamma = (four_13*f1 + f2 - 2d0) / (6d0*a0)
+         g = min(delta%val, sqrt(delta%val))
+         if (a0%val*g > 1d0) g = min(g, pow(delta%val,one_third)/pow(a0%val,one_third))
+         do iter = 1, digits(g)
+            derivative = 1d0 + g*(2d0 + 3d0*a0%val*g)
+            change = (1d0 + g*(1d0 + a0%val*g) - delta%val/g)/derivative
+            g = g*(1d0 - change)
+            if (abs(change) <= 4*epsilon(g)) exit
+         end do
+         if (iter > digits(g)) then
+            ierr = -1
+            return
+         end if
+         Gamma%val = g
+         derivative = 1d0 + g*(2d0 + 3d0*a0%val*g)
+         Gamma%d1Array = delta%d1Array/derivative - (g*g/derivative)*g*a0%d1Array
 
-         if (Gamma <= 0d0) return
-
-         ! average convection velocity   C&G 14.86b
          conv_vel = mixing_length_alpha*sqrt(Q*P/(8d0*rho))*Gamma / A
 
          ! convective velocity limiter
@@ -152,30 +155,18 @@ contains
 
          D = conv_vel*Lambda/3d0     ! diffusion coefficient [cm^2/sec]
 
-         !Zeta = pow3(Gamma)/Bcubed  ! C&G 14.80
-         Zeta = exp(3d0*log(Gamma) - log(Bcubed))  ! write it this way to avoid overflow problems
+         ! From the cubic, 1 - Zeta = (1+g)/(1+g+a0*g^2).
+         ! Computing Zeta first loses the small radiative component when
+         ! gradr is large. The gradient and its derivatives both suffer.
+         Y_face = (gradr-gradL)*((1d0+Gamma)/(1d0+Gamma+a0*pow2(Gamma)))
+         gradT = gradL + Y_face
+         if (Y_face > 0d0) mixing_type = convective_mixing
       else
-         ! Radiative zone, because this means that gradr < gradL
          Gamma = -1d99
-         Zeta = 0d0
          conv_vel = 0d0
          D = 0d0
-      end if
-
-      ! Zeta must be >= 0 and <= 1.
-      ! By construction (above) it cannot be less than zero,
-      ! so we just check that it is a valid number and is not greater
-      ! than one.
-      if (is_bad(Zeta%val)) return
-      if (Zeta > 1d0) then
-         Zeta = 1d0
-      end if
-
-      gradT = (1d0 - Zeta)*gradr + Zeta*gradL  ! C&G 14.79
-      Y_face = gradT - gradL
-
-      if (Y_face > 0d0) then
-         mixing_type = convective_mixing
+         gradT = gradr
+         Y_face = gradT - gradL
       end if
 
    end subroutine calc_MLT
