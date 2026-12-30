@@ -1,8 +1,222 @@
-# Accelerating massive stars with large networks
+# Resolving massive-star evolution with fewer CPU-hours
+
+[Current whole-run estimates and validation](PROGRESS.md) · [Stock MESA bug log](BUGS.md) · [Build and reproduction instructions](acceleration/REPRODUCE.md)
+
+## Proposed order of work
+
+1. **Laplace et al. 2021, single and binary-stripped stars.** Start with
+   the two stars of initial mass 20 solar masses in
+   [Table 1](https://arxiv.org/pdf/2102.05036#page=9). The evolution after
+   core oxygen depletion combines thin burning shells with a fully coupled
+   128-isotope network. It lets us test both adaptive resolution and linear
+   algebra in the same problem. The authors report about 200,000 steps
+   between oxygen depletion and collapse. That count motivates profiling
+   but does not tell us which routines use the most CPU time.
+2. **Laplace et al. 2024, advanced burning across a mass grid.** Once a
+   method saves CPU-hours at matched accuracy in both pilot stars, test how
+   well it transfers to a 22-species calculation. Begin at 21–23 solar
+   masses, then widen the sample if the savings persist and the burning
+   sequence and compactness trend survive independent refinement.
+3. **Sengupta et al. 2025, pulsating red supergiants.** Add envelope
+   hydrodynamics, time-dependent convection and mass loss. Start with an
+   18 solar mass model over a fixed stellar duration covering several
+   pulses. Require converged periods, amplitudes, shock timing and mass loss
+   before extending toward collapse. Core agreement alone is insufficient.
+
+### Starting models for all three studies
+
+Use the papers to define the physical scenarios. Generate our own stellar
+histories and checkpoints with one pinned MESA revision containing the
+reverse-rate correction. Exclude the authors' released models, profiles,
+inlists and logs from initialization, calibration and validation. Record
+our controls, network changes, rate tables and source revision alongside
+each checkpoint. Compare each candidate with the baseline from the same
+checkpoint. Report the one-time cost of producing it separately from the
+CPU-hours for the interval. See the [solver and version review](numerical_methods.md).
+
+### First pilot
+
+Preserve the [2021 network history](https://arxiv.org/pdf/2102.05036#page=3)
+in each star, with 21 species through core oxygen depletion and 128 coupled
+thereafter. Evolve the stripped donor through stable case B mass transfer
+so its composition reflects its own binary history. The 20 solar mass
+test-suite timings below use different starting models and network histories.
+
+* Begin with the single star. Choose a checkpoint during net central silicon
+  consumption. A proposed short endpoint is the first 1% relative decrease
+  in the central silicon-28 mass fraction from that checkpoint. Verify that
+  the change exceeds remapping and solver noise and that the interval spans
+  sustained burning. Freeze the endpoint before comparing algorithms.
+* Profile the coupled reference, then compare the BLAS change, mesh changes
+  and timestep changes separately before combining them. Repeat with the
+  stripped star using its own checkpoint and the same endpoint rule.
+* Extend to a window containing shell motion or ignition. Require repeatable
+  CPU-hour savings beyond run-to-run scatter in each star, with the stellar
+  duration, electron fraction, entropy and front locations within predeclared
+  refinement bounds. Check that the differences between the two stars also
+  survive. Report any unresolved event or failed run.
+
+Longer validation would cover oxygen to silicon depletion and eventually
+the paper's collapse criterion, an infall speed of 1,000 km/s anywhere in
+the iron-rich core. A full track is unnecessary for the pilot. Keep the
+204-isotope checks and GPU experiments for cases where convergence tests
+or CPU profiles justify them.
+
+### Fixed CPU configuration
+
+Run **one stellar model at a time on 20 physical cores** for all three
+priorities. Use the same 8 performance cores and 12 efficiency cores
+(CPUs 0–19 on this workstation) for the baseline and each candidate.
+Pin one OpenMP worker to each core and use one BLAS thread per worker.
+Leave CPUs 20–23 free. Compare algorithms at this fixed allocation.
+
+The eight-core `run.sh` below reproduces the historical measurements only.
+Use a new 20-core baseline for each physical interval.
+
+## How to compare solvers
+
+**Resolve the relevant spatial structure and its evolution in time at the
+lowest CPU cost.** Compare runs from the same starting model to the same
+physical endpoint. Allow each method to choose its own mesh and timesteps.
+An accepted timestep advances the star's age by an adaptive amount. A retry
+uses CPU time without advancing the star. Two runs can reach the same model
+number at different ages or reach the same physical state in different
+numbers of steps.
+
+### Physical stellar evolution time
+
+Record the stellar age at the start and end of every run. The difference
+is the physical time experienced by the star. For very short late burning
+intervals, sum the accepted timestep durations at full precision to avoid
+subtracting two nearly equal rounded ages. Exclude retries and do not add
+internal burn substeps to the global stellar age.
+
+Report both CPU-hours and the stellar duration in appropriate units, such
+as seconds near collapse or years for envelope pulsations. For example, if
+two solvers use 6 and 4 CPU-hours to evolve the same two stellar years,
+their costs are 3 and 2 CPU-hours per simulated year. This is an illustrative
+example. Compare these rates within the same physical phase.
+
+| Application | Proposed comparison | Additional checks |
+|---|---|---|
+| Single and stripped stars | From core oxygen depletion to core silicon depletion, separately for each star | Duration of the phase, shell locations and abundance profiles |
+| Black-hole progenitor grid | From a late burning checkpoint to the first crossing of a specified core infall speed | Phase duration, iron-core mass and compactness across the grid |
+| Pulsating red supergiants | From the same pulsation phase through a fixed duration in stellar time spanning several reference periods | Period, growth, shock times and mass lost |
+
+For a short pilot, use a nearby threshold in central abundance or density.
+Set the threshold, crossing direction and endpoint tolerance before comparing
+methods. Limit the last timestep if needed to resolve the crossing. Compare
+profiles on a common mass grid and check the elapsed stellar time to each
+event. For fixed-duration tests also report CPU-hours per unit of simulated
+time. A change in the predicted lifetime is a scientific result to check.
+
+### CPU accounting
+
+Sum user and system CPU seconds across all threads and processes, then divide
+by 3,600. For the single MESA process in `run.sh`, GNU `/usr/bin/time -v`
+already sums the threads in its user and system fields. Count those fields
+once. Multiplying elapsed time by the requested core count estimates allocated
+core-hours and can overstate CPU consumption. Report GPU-hours separately
+for accelerated runs.
+
+Include initialization, retries and restarts. Report the median and spread
+of repeated paired runs and the ratio of baseline to candidate CPU-hours.
+For a grid, divide all CPU-hours, including failed attempts, by the number of
+tracks that reached the endpoint and passed the accuracy checks. Report the
+completion fraction and compare individual costs on the same successful
+cases. A failed run has no speedup to that endpoint.
+
+Use independent mesh and timestep refinement to set accuracy bounds before
+ranking methods. Record accepted steps, Newton iterations, burn substeps
+and retries to explain cost differences. A solver can win with more steps
+if the total CPU cost falls and the accuracy checks pass.
+
+## How much resolution does each prediction need?
+
+### Spatial and temporal resolution through advanced burning
+
+The [Laplace et al. 2024 grid](https://arxiv.org/pdf/2409.02058#page=3)
+is an independent performance target. Its main 17–50 solar mass grid used
+22 species, typically 5,000–6,000 zones, and tight timestep controls.
+The authors report a maximum timestep of 0.0001 years with additional
+composition limits. These values describe the reference calculation. The
+number of zones within one star and the number of stellar masses sampled
+across a population are separate choices. Hold the sample of masses fixed
+while optimizing the calculation for each star.
+
+### Proposed experiment with adaptive meshes and timesteps
+
+1. **Measure spatial and temporal errors separately.** At fixed network
+   and physics, refine the mass mesh with tight timestep limits, then refine
+   time on the fine mesh. Refine both together to check for interactions.
+   Compare front positions and widths in enclosed mass, abundance jumps,
+   ignition and merger times, pulse phases and peak amplitudes. Check
+   intermediate profiles as well as the final state. If a merger appears
+   or disappears under refinement, flag the case as unresolved.
+2. **Place zones where they improve the solution.** Start with MESA's
+   [existing mesh controls](../../star/defaults/controls.defaults#L6257)
+   for composition and nuclear heating gradients. Test a local
+   `other_mesh_delta_coeff_factor` rule that also anticipates motion of a
+   burning front. Retain fine zones just ahead of the front. Merge zones
+   only after gradients stay small, with separate thresholds for splitting
+   and merging to avoid repeated regridding. Check isotope mass conservation
+   during remapping, the energy balance and artificial broadening of interfaces.
+3. **Choose timesteps by the changes to resolve.** Compare MESA's standard
+   controls with a limit on how far a front can move relative to its width
+   in one step. Shorten steps near ignition, shell contact and shocks.
+   Test longer steps in quiet phases and compare one full step with two
+   half steps on selected intervals to estimate local time error.
+4. **Compare cost at the required resolution.** Run the baseline, mesh
+   adaptation alone, timestep changes alone and both changes together.
+   Plot CPU-hours against error for the same physical interval. Use the
+   least costly method that meets all prespecified tolerances, including
+   conservation and event timing. Report local zone widths and timesteps,
+   peak zone count, total zone updates, remapping cost and retries as
+   diagnostics. A method can use more zones around a thin shell and still
+   cost less overall.
+
+For priority 2, use short carbon, neon and oxygen burning intervals near the first
+compactness peak at 21–23 solar masses. Hold the network fixed. Vary mesh
+spacing and timestep controls independently and measure CPU-hours for the
+same stellar interval at each resolution. Profile mesh adjustment, mixing,
+equation of state, matrix solves and retries. Track phase durations, burning
+fronts and shell mergers. For a wider grid, compare total CPU-hours, cost
+per validated track and the location and height of the compactness peak.
+The three pilot masses alone cannot establish convergence across the grid.
+
+### Progenitors for core-collapse supernova predictions
+
+Small networks can reproduce energy generation while simplifying weak
+reactions that determine the electron fraction, Ye. Electron pressure
+supports the core, and the effective Chandrasekhar mass scales approximately
+as Ye squared at fixed entropy. Compare the Ye and density profiles entering
+collapse as well as the surface evolution.
+
+* [Renzo et al.](https://arxiv.org/abs/2406.02590) compared two rotating
+  40 solar mass models. Compactness at 2.5 solar masses was 0.376 with
+  22 isotopes and 0.262 with 128. The smaller network gave a 44% higher
+  value in that pair. The difference alone does not predict an explosion.
+* [Farmer et al.](https://arxiv.org/abs/1611.01207) found that about 127
+  isotopes were needed for roughly 10% convergence in central Ye and the
+  mass coordinates of the main burning shells in their models.
+  [Sukhbold et al.](https://arxiv.org/abs/1710.03243) found that mesh
+  changes or small initial mass differences could produce comparable
+  variations in core structure in some cases.
+* [Navó et al.](https://arxiv.org/abs/2210.11848) found that the treatment
+  of nuclear reactions during the explosion can change neutrino heating,
+  shock expansion and ejecta composition. This later stage requires its own
+  validation beyond the MESA progenitor calculations.
+
+Use 128 isotopes as the main target for collapse initial conditions and
+204 for selected network convergence checks. Retain 22 for the grid
+above and for inexpensive regression tests. Compare solvers within each
+network. Report changes from switching networks separately, preserving
+the intended burning history for each model.
 
 ## What to optimize
 
-For the 20 solar mass post-carbon checkpoint, the first target is the coupled
+In parallel with the resolution study, reduce the cost of individual
+updates. The 20 solar mass post-carbon checkpoint points to the coupled
 Newton matrix. At higher temperature with operator splitting, the zone burns
 also deserve a separate implementation. These are short measurements of
 MESA 4b42b0c0 and two experimental patches. The default build stays unchanged.
@@ -18,20 +232,23 @@ MESA 4b42b0c0 and two experimental patches. The default build stays unchanged.
   network may reproduce a trend while shifting the electron fraction and yields.
 * [Sengupta et al., sections IV and VI.4.1](https://arxiv.org/html/2508.04497)
   describe 12–20 solar mass red supergiants and the cost of extending their
-  calculation to collapse. Their [archived inputs](https://zenodo.org/records/17605468)
-  set time-dependent convection, switch to mesa_128 after carbon depletion
-  and enable split burning above 4 GK, lowering the threshold to 1 GK in
-  inlist_to_cc. Their archived 18 solar mass, alpha 2.82 log ends at a scheduler
-  time limit during model 15444. The last printed model 15440 has 1578 zones,
-  a cumulative 1916 retries and a timestep around 0.89 s. Neither a completed
-  collapse nor a breakdown of the whole grid can be inferred from that log.
+  calculation to collapse. They use hydrodynamics after core helium
+  exhaustion, time-dependent convection and a 128-isotope network after
+  core carbon depletion. Their main calculations reach core oxygen
+  exhaustion. Treat the burning algorithm as a separate experimental choice.
 * MESA documents a [reverse-rate bug](https://github.com/MESAHub/mesa/issues/974)
   in r24.08.1 (the version in Sengupta et al.) and r25.12.1, especially relevant
   above 2 GK. The [fix](https://github.com/MESAHub/mesa/pull/975) is in this
-  checkout. Its effect on the published results is unknown. Separate historical
-  reproduction from comparisons on identical corrected physics.
+  checkout. Its effect on the published results is unknown. Use the same
+  corrected physics for both sides of each comparison.
 
-## Experiment
+## Existing measurements at fixed step counts
+
+The two short runs below isolate the effect of replacing linear algebra
+inside the same integration scheme. Their timings are elapsed seconds.
+The 2.18× and 1.47× ratios describe those fixed-step windows only. The
+recorded tables give neither the change in stellar age nor CPU-hour savings
+to a physical milestone.
 
 The test-suite driver and checkpoints come from
 [20M_pre_ms_to_core_collapse](../../star/test_suite/20M_pre_ms_to_core_collapse).
@@ -121,10 +338,15 @@ fixed, including zero extra transfer overhead. No GPU run was performed.
 
 ## Decisions for a production experiment
 
-1. Measure time per physical milestone, solver iterations, retries, failed
-   tracks and peak memory. Repeat in both orders on identical input physics,
-   include the existing banded option, and compare thread counts and simultaneous
-   stars per node. The ten-step post-carbon result is strong evidence for
+1. Follow the [proposed order of work](#proposed-order-of-work). Measure
+   CPU-hours per physical milestone and peak memory using the
+   [comparison protocol](#how-to-compare-solvers). Repeat at least three
+   pairs in alternating order with identical input physics on the same
+   20 cores. For supplementary checks, use the 25 solar mass silicon-burning
+   case (`split_burn_big_net`, 80 species), a 12 solar mass stripped model
+   (`make_pre_ccsn_13bvn`) and an 18 solar mass pulsating red supergiant.
+   Retain a longer 22-species control and include the existing banded
+   option. The ten-step post-carbon result is strong evidence for
    testing optimized CPU BLAS first. It cannot predict an entire track.
 2. Test GPU burns in [do_burn](../../star/private/struct_burn_mix.f90#L891),
    where MESA already parallelizes hot zones with OpenMP. Batch zones by
@@ -156,7 +378,12 @@ fixed, including zero extra transfer overhead. No GPU run was performed.
    refinement and retain the outliers. This matters for the sensitivity to
    network size and resolution seen by [Farmer et al.](https://arxiv.org/abs/1611.01207).
 
-## Reproduction
+## Reproducing the measurements at fixed step counts
+
+`run.sh` stops at a model number and `compare.py` pairs rows by model
+number. Use them for implementation checks. Comparing adaptive algorithms
+requires physical stopping conditions and matching histories by stellar
+time or event, even when both runs happen to take the same number of steps.
 
 Linux, gfortran 15.2 release build, no CRLIBM, PGSTAR, ADIPLS or GYRE.
 Eight performance cores (0–7) on a Core Ultra 7 270K Plus. Start with an
