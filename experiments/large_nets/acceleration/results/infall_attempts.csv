@@ -1,0 +1,8 @@
+case,net,method,model_sha256,model,result,iterations,attempted_seconds,reason,test,iteration,equation,zone,residual,limit,ratio,accepted_end_seconds
+hot,128,strict_continuous,a4de78413819e54b39a868ceff15e009aeadf1cc17440a1c0b699803bf76ecf8,2140,2,25,0.017612245981963308,max resid -- give up in solver,,,,,,,,9853.893256986139
+hot,128,strict_continuous,a4de78413819e54b39a868ceff15e009aeadf1cc17440a1c0b699803bf76ecf8,2148,1,10,0.012313702171454393,fe_core_infall > fe_core_infall_limit    0.1016705678E+09    0.1000000000E+09,endpoint,,,,,,,9853.995097158155
+hot,204,strict_continuous,a51d242bc1ac756647808767ba075b7529a25bcfeae0a54382bcb0175698fa0b,2108,2,3,0.7345255523362909,logT > hydro_mtx_max_allowed_logT,,,,1690,,,,9692.522744076769
+hot,204,strict_continuous,a51d242bc1ac756647808767ba075b7529a25bcfeae0a54382bcb0175698fa0b,2109,2,3,0.4859140584045241,abs(dlogT) > hydro_mtx_max_allowed_ab,,,,1803,,,,9692.887179620571
+hot,204,strict_continuous,a51d242bc1ac756647808767ba075b7529a25bcfeae0a54382bcb0175698fa0b,2110,2,3,0.3404918447767707,logRho > hydro_mtx_max_allowed_logRho,,,,1803,,,,9693.142548504155
+hot,204,strict_continuous,a51d242bc1ac756647808767ba075b7529a25bcfeae0a54382bcb0175698fa0b,2111,2,7,0.2549978901710334,abs(dlogT) > hydro_mtx_max_allowed_abs_dlogT,,,,1802,,,,9693.333796921783
+hot,204,strict_continuous,a51d242bc1ac756647808767ba075b7529a25bcfeae0a54382bcb0175698fa0b,2153,1,10,0.012360043420375859,fe_core_infall > fe_core_infall_limit    0.1011974019E+09    0.1000000000E+09,endpoint,,,,,,,9695.718761317454

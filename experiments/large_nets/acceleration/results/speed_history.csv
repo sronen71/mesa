@@ -1,0 +1,1351 @@
+case,stars,early_net,late_net,post_iron_cap,weighting,speed_before,speed_latest,change_percent,new_samples
+binary-11,1,22,128,historical,zones,5.877754,5.898855,0.359,oxygen single_hot binary_hot
+binary-12,1,22,128,historical,zones,7.804526,7.856615,0.66742,oxygen single_hot binary_hot
+binary-13,1,22,128,historical,zones,7.815539,7.871023,0.70992,oxygen single_hot binary_hot
+binary-14,1,22,128,historical,zones,7.176262,7.219214,0.59853,oxygen single_hot binary_hot
+binary-14p64,1,22,128,historical,zones,8.215895,8.280085,0.78129,oxygen single_hot binary_hot
+binary-15,1,22,128,historical,zones,8.452833,8.523255,0.83312,oxygen single_hot binary_hot
+binary-16,1,22,128,historical,zones,7.707075,7.761546,0.70677,oxygen single_hot binary_hot
+binary-17,1,22,128,historical,zones,8.763021,8.84273,0.90961,oxygen single_hot binary_hot
+binary-18,1,22,128,historical,zones,8.601594,8.676451,0.87027,oxygen single_hot binary_hot
+binary-20,1,22,128,historical,zones,8.451132,8.521941,0.83786,oxygen single_hot binary_hot
+binary-21,1,22,128,historical,zones,8.51657,8.588728,0.84727,oxygen single_hot binary_hot
+single-11,1,22,128,historical,zones,7.733693,7.847572,1.4725,oxygen single_hot binary_hot
+single-12,1,22,128,historical,zones,8.300576,8.452779,1.83364,oxygen single_hot binary_hot
+single-14,1,22,128,historical,zones,9.316637,9.548488,2.48857,oxygen single_hot binary_hot
+single-14p64,1,22,128,historical,zones,8.536052,8.701863,1.94248,oxygen single_hot binary_hot
+single-15,1,22,128,historical,zones,9.369947,9.606674,2.52645,oxygen single_hot binary_hot
+single-16,1,22,128,historical,zones,9.489785,9.737276,2.60797,oxygen single_hot binary_hot
+single-17,1,22,128,historical,zones,9.456493,9.700904,2.58458,oxygen single_hot binary_hot
+single-18,1,22,128,historical,zones,9.348337,9.582807,2.50815,oxygen single_hot binary_hot
+single-19,1,22,128,historical,zones,9.433688,9.67522,2.56031,oxygen single_hot binary_hot
+single-20,1,22,128,historical,zones,9.263881,9.490579,2.44712,oxygen single_hot binary_hot
+single-21,1,22,128,historical,zones,8.518396,8.686072,1.9684,oxygen single_hot binary_hot
+single,11,22,128,historical,zones,9.306815,9.537765,2.48151,oxygen single_hot binary_hot
+binary,11,22,128,historical,zones,8.352989,8.421349,0.81839,oxygen single_hot binary_hot
+grid,22,22,128,historical,zones,9.000491,9.175231,1.94145,oxygen single_hot binary_hot
+binary-11,1,22,128,historical,iterations,6.694219,6.715752,0.32167,oxygen single_hot binary_hot
+binary-12,1,22,128,historical,iterations,9.799604,9.930344,1.33414,oxygen single_hot binary_hot
+binary-13,1,22,128,historical,iterations,9.792511,9.931366,1.41797,oxygen single_hot binary_hot
+binary-14,1,22,128,historical,iterations,8.775703,8.875337,1.13534,oxygen single_hot binary_hot
+binary-14p64,1,22,128,historical,iterations,10.416848,10.592518,1.6864,oxygen single_hot binary_hot
+binary-15,1,22,128,historical,iterations,10.952752,11.153817,1.83575,oxygen single_hot binary_hot
+binary-16,1,22,128,historical,iterations,9.615917,9.748439,1.37815,oxygen single_hot binary_hot
+binary-17,1,22,128,historical,iterations,11.575314,11.823239,2.14184,oxygen single_hot binary_hot
+binary-18,1,22,128,historical,iterations,11.117457,11.336225,1.96779,oxygen single_hot binary_hot
+binary-20,1,22,128,historical,iterations,10.72041,10.921018,1.87127,oxygen single_hot binary_hot
+binary-21,1,22,128,historical,iterations,10.922,11.134199,1.94286,oxygen single_hot binary_hot
+single-11,1,22,128,historical,iterations,9.1906,9.382915,2.09252,oxygen single_hot binary_hot
+single-12,1,22,128,historical,iterations,10.057511,10.338025,2.7891,oxygen single_hot binary_hot
+single-14,1,22,128,historical,iterations,11.649933,12.127046,4.09541,oxygen single_hot binary_hot
+single-14p64,1,22,128,historical,iterations,10.351829,10.665497,3.03007,oxygen single_hot binary_hot
+single-15,1,22,128,historical,iterations,11.738347,12.227948,4.17095,oxygen single_hot binary_hot
+single-16,1,22,128,historical,iterations,11.931853,12.448937,4.33364,oxygen single_hot binary_hot
+single-17,1,22,128,historical,iterations,11.863807,12.371555,4.27981,oxygen single_hot binary_hot
+single-18,1,22,128,historical,iterations,11.674246,12.155066,4.11864,oxygen single_hot binary_hot
+single-19,1,22,128,historical,iterations,11.819504,12.319984,4.23436,oxygen single_hot binary_hot
+single-20,1,22,128,historical,iterations,11.484362,11.941962,3.98455,oxygen single_hot binary_hot
+single-21,1,22,128,historical,iterations,10.312833,10.624908,3.02608,oxygen single_hot binary_hot
+single,11,22,128,historical,iterations,11.610512,12.082881,4.06846,oxygen single_hot binary_hot
+binary,11,22,128,historical,iterations,10.705936,10.90041,1.81651,oxygen single_hot binary_hot
+grid,22,22,128,historical,iterations,11.307581,11.681103,3.30329,oxygen single_hot binary_hot
+binary-11,1,22,128,historical,models,6.387799,6.427338,0.61898,oxygen single_hot binary_hot
+binary-12,1,22,128,historical,models,8.231902,8.299729,0.82395,oxygen single_hot binary_hot
+binary-13,1,22,128,historical,models,8.303452,8.374913,0.86062,oxygen single_hot binary_hot
+binary-14,1,22,128,historical,models,8.01792,8.083126,0.81325,oxygen single_hot binary_hot
+binary-14p64,1,22,128,historical,models,8.668199,8.745733,0.89446,oxygen single_hot binary_hot
+binary-15,1,22,128,historical,models,8.759927,8.840635,0.92133,oxygen single_hot binary_hot
+binary-16,1,22,128,historical,models,8.256247,8.328185,0.87132,oxygen single_hot binary_hot
+binary-17,1,22,128,historical,models,9.073808,9.161379,0.9651,oxygen single_hot binary_hot
+binary-18,1,22,128,historical,models,8.935381,9.019537,0.94183,oxygen single_hot binary_hot
+binary-20,1,22,128,historical,models,8.903329,8.985377,0.92154,oxygen single_hot binary_hot
+binary-21,1,22,128,historical,models,8.967012,9.04993,0.9247,oxygen single_hot binary_hot
+single-11,1,22,128,historical,models,8.302112,8.460103,1.90302,oxygen single_hot binary_hot
+single-12,1,22,128,historical,models,8.759052,8.949372,2.17284,oxygen single_hot binary_hot
+single-14,1,22,128,historical,models,9.465158,9.710601,2.59312,oxygen single_hot binary_hot
+single-14p64,1,22,128,historical,models,8.958829,9.158768,2.23175,oxygen single_hot binary_hot
+single-15,1,22,128,historical,models,9.50101,9.74968,2.6173,oxygen single_hot binary_hot
+single-16,1,22,128,historical,models,9.566876,9.821384,2.6603,oxygen single_hot binary_hot
+single-17,1,22,128,historical,models,9.545901,9.798389,2.64499,oxygen single_hot binary_hot
+single-18,1,22,128,historical,models,9.475365,9.721422,2.59681,oxygen single_hot binary_hot
+single-19,1,22,128,historical,models,9.527446,9.777723,2.62691,oxygen single_hot binary_hot
+single-20,1,22,128,historical,models,9.4402,9.682419,2.56582,oxygen single_hot binary_hot
+single-21,1,22,128,historical,models,8.927707,9.129042,2.25517,oxygen single_hot binary_hot
+single,11,22,128,historical,models,9.460347,9.705171,2.5879,oxygen single_hot binary_hot
+binary,11,22,128,historical,models,8.807112,8.887954,0.91792,oxygen single_hot binary_hot
+grid,22,22,128,historical,models,9.264441,9.457261,2.08129,oxygen single_hot binary_hot
+binary-11,1,22,128,1000,zones,5.499965,5.521957,0.39986,oxygen single_hot binary_hot
+binary-12,1,22,128,1000,zones,5.785993,5.832182,0.79829,oxygen single_hot binary_hot
+binary-13,1,22,128,1000,zones,5.759989,5.794548,0.59998,oxygen single_hot binary_hot
+binary-14,1,22,128,1000,zones,5.087927,5.111963,0.47241,oxygen single_hot binary_hot
+binary-14p64,1,22,128,1000,zones,5.435139,5.464165,0.53404,oxygen single_hot binary_hot
+binary-15,1,22,128,1000,zones,5.862064,5.903254,0.70265,oxygen single_hot binary_hot
+binary-16,1,22,128,1000,zones,5.632035,5.666022,0.60346,oxygen single_hot binary_hot
+binary-17,1,22,128,1000,zones,4.223551,4.241334,0.42104,oxygen single_hot binary_hot
+binary-18,1,22,128,1000,zones,5.182336,5.208381,0.50257,oxygen single_hot binary_hot
+binary-20,1,22,128,1000,zones,4.615197,4.627955,0.27643,oxygen single_hot binary_hot
+binary-21,1,22,128,1000,zones,4.254958,4.262347,0.17366,oxygen single_hot binary_hot
+single-11,1,22,128,1000,zones,6.134217,6.190664,0.9202,oxygen single_hot binary_hot
+single-12,1,22,128,1000,zones,6.177942,6.237908,0.97065,oxygen single_hot binary_hot
+single-14,1,22,128,1000,zones,6.187443,6.244172,0.91684,oxygen single_hot binary_hot
+single-14p64,1,22,128,1000,zones,6.082076,6.113358,0.51433,oxygen single_hot binary_hot
+single-15,1,22,128,1000,zones,6.150919,6.208975,0.94386,oxygen single_hot binary_hot
+single-16,1,22,128,1000,zones,6.126267,6.177792,0.84105,oxygen single_hot binary_hot
+single-17,1,22,128,1000,zones,6.08023,6.114069,0.55654,oxygen single_hot binary_hot
+single-18,1,22,128,1000,zones,6.051895,6.079765,0.46052,oxygen single_hot binary_hot
+single-19,1,22,128,1000,zones,6.064214,6.087623,0.38602,oxygen single_hot binary_hot
+single-20,1,22,128,1000,zones,5.921915,5.943117,0.35803,oxygen single_hot binary_hot
+single-21,1,22,128,1000,zones,6.086318,6.124198,0.62238,oxygen single_hot binary_hot
+single,11,22,128,1000,zones,6.077491,6.114831,0.6144,oxygen single_hot binary_hot
+binary,11,22,128,1000,zones,5.034549,5.056771,0.44139,oxygen single_hot binary_hot
+grid,22,22,128,1000,zones,5.537313,5.566369,0.52473,oxygen single_hot binary_hot
+binary-11,1,22,128,1000,iterations,6.192322,6.209104,0.27101,oxygen single_hot binary_hot
+binary-12,1,22,128,1000,iterations,6.587616,6.629741,0.63946,oxygen single_hot binary_hot
+binary-13,1,22,128,1000,iterations,6.479233,6.513171,0.5238,oxygen single_hot binary_hot
+binary-14,1,22,128,1000,iterations,5.639374,5.662559,0.41113,oxygen single_hot binary_hot
+binary-14p64,1,22,128,1000,iterations,5.853252,5.880343,0.46284,oxygen single_hot binary_hot
+binary-15,1,22,128,1000,iterations,6.659564,6.699846,0.60487,oxygen single_hot binary_hot
+binary-16,1,22,128,1000,iterations,6.306258,6.338011,0.50352,oxygen single_hot binary_hot
+binary-17,1,22,128,1000,iterations,4.622657,4.63957,0.36587,oxygen single_hot binary_hot
+binary-18,1,22,128,1000,iterations,5.481995,5.505622,0.43099,oxygen single_hot binary_hot
+binary-20,1,22,128,1000,iterations,4.657984,4.667758,0.20983,oxygen single_hot binary_hot
+binary-21,1,22,128,1000,iterations,4.355553,4.362133,0.15107,oxygen single_hot binary_hot
+single-11,1,22,128,1000,iterations,6.942315,6.997253,0.79135,oxygen single_hot binary_hot
+single-12,1,22,128,1000,iterations,7.015229,7.077332,0.88526,oxygen single_hot binary_hot
+single-14,1,22,128,1000,iterations,7.023136,7.087443,0.91565,oxygen single_hot binary_hot
+single-14p64,1,22,128,1000,iterations,6.848863,6.884719,0.52353,oxygen single_hot binary_hot
+single-15,1,22,128,1000,iterations,6.959889,7.023552,0.91471,oxygen single_hot binary_hot
+single-16,1,22,128,1000,iterations,6.92855,6.983358,0.79105,oxygen single_hot binary_hot
+single-17,1,22,128,1000,iterations,6.855982,6.892146,0.52748,oxygen single_hot binary_hot
+single-18,1,22,128,1000,iterations,6.808705,6.836014,0.40109,oxygen single_hot binary_hot
+single-19,1,22,128,1000,iterations,6.814293,6.839194,0.36542,oxygen single_hot binary_hot
+single-20,1,22,128,1000,iterations,6.449271,6.470962,0.33633,oxygen single_hot binary_hot
+single-21,1,22,128,1000,iterations,6.82426,6.861796,0.55004,oxygen single_hot binary_hot
+single,11,22,128,1000,iterations,6.817828,6.856367,0.56527,oxygen single_hot binary_hot
+binary,11,22,128,1000,iterations,5.405696,5.42491,0.35544,oxygen single_hot binary_hot
+grid,22,22,128,1000,iterations,6.065065,6.092558,0.4533,oxygen single_hot binary_hot
+binary-11,1,22,128,1000,models,6.053112,6.096255,0.71274,oxygen single_hot binary_hot
+binary-12,1,22,128,1000,models,6.458762,6.540298,1.26241,oxygen single_hot binary_hot
+binary-13,1,22,128,1000,models,6.488096,6.550627,0.96378,oxygen single_hot binary_hot
+binary-14,1,22,128,1000,models,6.27151,6.329199,0.91986,oxygen single_hot binary_hot
+binary-14p64,1,22,128,1000,models,6.471888,6.531763,0.92516,oxygen single_hot binary_hot
+binary-15,1,22,128,1000,models,6.550458,6.620977,1.07655,oxygen single_hot binary_hot
+binary-16,1,22,128,1000,models,6.468144,6.533028,1.00313,oxygen single_hot binary_hot
+binary-17,1,22,128,1000,models,5.985222,6.04762,1.04253,oxygen single_hot binary_hot
+binary-18,1,22,128,1000,models,6.411783,6.471364,0.92924,oxygen single_hot binary_hot
+binary-20,1,22,128,1000,models,5.886533,5.920312,0.57384,oxygen single_hot binary_hot
+binary-21,1,22,128,1000,models,5.603606,5.62582,0.39642,oxygen single_hot binary_hot
+single-11,1,22,128,1000,models,6.627717,6.717773,1.35878,oxygen single_hot binary_hot
+single-12,1,22,128,1000,models,6.722166,6.816833,1.40828,oxygen single_hot binary_hot
+single-14,1,22,128,1000,models,6.858507,6.952186,1.36588,oxygen single_hot binary_hot
+single-14p64,1,22,128,1000,models,6.566217,6.617938,0.78768,oxygen single_hot binary_hot
+single-15,1,22,128,1000,models,6.867319,6.96409,1.40915,oxygen single_hot binary_hot
+single-16,1,22,128,1000,models,6.753993,6.837897,1.24229,oxygen single_hot binary_hot
+single-17,1,22,128,1000,models,6.544382,6.600479,0.85718,oxygen single_hot binary_hot
+single-18,1,22,128,1000,models,6.376735,6.421266,0.69834,oxygen single_hot binary_hot
+single-19,1,22,128,1000,models,6.398884,6.437233,0.59931,oxygen single_hot binary_hot
+single-20,1,22,128,1000,models,6.363443,6.400563,0.58333,oxygen single_hot binary_hot
+single-21,1,22,128,1000,models,6.509229,6.57099,0.94882,oxygen single_hot binary_hot
+single,11,22,128,1000,models,6.547087,6.60786,0.92824,oxygen single_hot binary_hot
+binary,11,22,128,1000,models,6.173931,6.225887,0.84154,oxygen single_hot binary_hot
+grid,22,22,128,1000,models,6.369816,6.426319,0.88704,oxygen single_hot binary_hot
+binary-11,1,22,128,200,zones,5.355965,5.378215,0.41542,oxygen single_hot binary_hot
+binary-12,1,22,128,200,zones,5.436043,5.480673,0.821,oxygen single_hot binary_hot
+binary-13,1,22,128,200,zones,5.36401,5.395058,0.57882,oxygen single_hot binary_hot
+binary-14,1,22,128,200,zones,4.695551,4.716623,0.44877,oxygen single_hot binary_hot
+binary-14p64,1,22,128,200,zones,4.978701,5.003275,0.49358,oxygen single_hot binary_hot
+binary-15,1,22,128,200,zones,5.475696,5.513107,0.68322,oxygen single_hot binary_hot
+binary-16,1,22,128,200,zones,5.224627,5.255096,0.58318,oxygen single_hot binary_hot
+binary-17,1,22,128,200,zones,3.879904,3.894813,0.38426,oxygen single_hot binary_hot
+binary-18,1,22,128,200,zones,4.731297,4.752789,0.45425,oxygen single_hot binary_hot
+binary-20,1,22,128,200,zones,4.364765,4.375241,0.24001,oxygen single_hot binary_hot
+binary-21,1,22,128,200,zones,4.029195,4.034764,0.13822,oxygen single_hot binary_hot
+single-11,1,22,128,200,zones,5.779273,5.825418,0.79846,oxygen single_hot binary_hot
+single-12,1,22,128,200,zones,5.744497,5.790236,0.79622,oxygen single_hot binary_hot
+single-14,1,22,128,200,zones,5.669914,5.707423,0.66154,oxygen single_hot binary_hot
+single-14p64,1,22,128,200,zones,5.746914,5.765441,0.32238,oxygen single_hot binary_hot
+single-15,1,22,128,200,zones,5.63449,5.673621,0.69449,oxygen single_hot binary_hot
+single-16,1,22,128,200,zones,5.697798,5.733144,0.62034,oxygen single_hot binary_hot
+single-17,1,22,128,200,zones,5.781564,5.803593,0.38102,oxygen single_hot binary_hot
+single-18,1,22,128,200,zones,5.852494,5.872351,0.33929,oxygen single_hot binary_hot
+single-19,1,22,128,200,zones,5.844826,5.8593,0.24764,oxygen single_hot binary_hot
+single-20,1,22,128,200,zones,5.695362,5.707863,0.21949,oxygen single_hot binary_hot
+single-21,1,22,128,200,zones,5.802093,5.829212,0.4674,oxygen single_hot binary_hot
+single,11,22,128,200,zones,5.764476,5.789978,0.4424,oxygen single_hot binary_hot
+binary,11,22,128,200,zones,4.699229,4.718565,0.41147,oxygen single_hot binary_hot
+grid,22,22,128,200,zones,5.212084,5.234306,0.42636,oxygen single_hot binary_hot
+binary-11,1,22,128,200,iterations,6.007583,6.022744,0.25236,oxygen single_hot binary_hot
+binary-12,1,22,128,200,iterations,6.071792,6.103898,0.52877,oxygen single_hot binary_hot
+binary-13,1,22,128,200,iterations,5.906,5.927893,0.37069,oxygen single_hot binary_hot
+binary-14,1,22,128,200,iterations,5.103075,5.117788,0.28832,oxygen single_hot binary_hot
+binary-14p64,1,22,128,200,iterations,5.226894,5.242428,0.29719,oxygen single_hot binary_hot
+binary-15,1,22,128,200,iterations,6.082985,6.109862,0.44184,oxygen single_hot binary_hot
+binary-16,1,22,128,200,iterations,5.71929,5.739307,0.34999,oxygen single_hot binary_hot
+binary-17,1,22,128,200,iterations,4.1521,4.162393,0.2479,oxygen single_hot binary_hot
+binary-18,1,22,128,200,iterations,4.883936,4.897152,0.2706,oxygen single_hot binary_hot
+binary-20,1,22,128,200,iterations,4.35859,4.36422,0.12917,oxygen single_hot binary_hot
+binary-21,1,22,128,200,iterations,4.087789,4.091033,0.07936,oxygen single_hot binary_hot
+single-11,1,22,128,200,iterations,6.486774,6.521267,0.53174,oxygen single_hot binary_hot
+single-12,1,22,128,200,iterations,6.455297,6.490317,0.5425,oxygen single_hot binary_hot
+single-14,1,22,128,200,iterations,6.361688,6.392025,0.47687,oxygen single_hot binary_hot
+single-14p64,1,22,128,200,iterations,6.43431,6.449427,0.23494,oxygen single_hot binary_hot
+single-15,1,22,128,200,iterations,6.297792,6.327991,0.47952,oxygen single_hot binary_hot
+single-16,1,22,128,200,iterations,6.383542,6.410329,0.41963,oxygen single_hot binary_hot
+single-17,1,22,128,200,iterations,6.484582,6.501437,0.25992,oxygen single_hot binary_hot
+single-18,1,22,128,200,iterations,6.562144,6.576564,0.21975,oxygen single_hot binary_hot
+single-19,1,22,128,200,iterations,6.544838,6.555656,0.16529,oxygen single_hot binary_hot
+single-20,1,22,128,200,iterations,6.17747,6.18653,0.14666,oxygen single_hot binary_hot
+single-21,1,22,128,200,iterations,6.46883,6.488523,0.30443,oxygen single_hot binary_hot
+single,11,22,128,200,iterations,6.4274,6.446418,0.29589,oxygen single_hot binary_hot
+binary,11,22,128,200,iterations,4.959699,4.971822,0.24443,oxygen single_hot binary_hot
+grid,22,22,128,200,iterations,5.643666,5.658814,0.26841,oxygen single_hot binary_hot
+binary-11,1,22,128,200,models,5.922349,5.966732,0.74942,oxygen single_hot binary_hot
+binary-12,1,22,128,200,models,6.0744,6.156888,1.35796,oxygen single_hot binary_hot
+binary-13,1,22,128,200,models,6.029331,6.089014,0.98988,oxygen single_hot binary_hot
+binary-14,1,22,128,200,models,5.798257,5.853271,0.9488,oxygen single_hot binary_hot
+binary-14p64,1,22,128,200,models,5.91449,5.96967,0.93296,oxygen single_hot binary_hot
+binary-15,1,22,128,200,models,6.076801,6.144247,1.10989,oxygen single_hot binary_hot
+binary-16,1,22,128,200,models,6.002378,6.064655,1.03754,oxygen single_hot binary_hot
+binary-17,1,22,128,200,models,5.426674,5.48401,1.05656,oxygen single_hot binary_hot
+binary-18,1,22,128,200,models,5.817997,5.871887,0.92626,oxygen single_hot binary_hot
+binary-20,1,22,128,200,models,5.501084,5.530218,0.5296,oxygen single_hot binary_hot
+binary-21,1,22,128,200,models,5.20455,5.221939,0.33411,oxygen single_hot binary_hot
+single-11,1,22,128,200,models,6.163821,6.238342,1.20901,oxygen single_hot binary_hot
+single-12,1,22,128,200,models,6.182828,6.257501,1.20775,oxygen single_hot binary_hot
+single-14,1,22,128,200,models,6.188295,6.253585,1.05506,oxygen single_hot binary_hot
+single-14p64,1,22,128,200,models,6.092321,6.123178,0.50649,oxygen single_hot binary_hot
+single-15,1,22,128,200,models,6.184852,6.25293,1.10072,oxygen single_hot binary_hot
+single-16,1,22,128,200,models,6.158664,6.216998,0.94719,oxygen single_hot binary_hot
+single-17,1,22,128,200,models,6.101581,6.13811,0.59868,oxygen single_hot binary_hot
+single-18,1,22,128,200,models,6.078422,6.109986,0.51928,oxygen single_hot binary_hot
+single-19,1,22,128,200,models,6.069231,6.092921,0.39033,oxygen single_hot binary_hot
+single-20,1,22,128,200,models,6.013539,6.035352,0.36273,oxygen single_hot binary_hot
+single-21,1,22,128,200,models,6.108521,6.153454,0.73558,oxygen single_hot binary_hot
+single,11,22,128,200,models,6.104376,6.14621,0.68531,oxygen single_hot binary_hot
+binary,11,22,128,200,models,5.738975,5.787253,0.84123,oxygen single_hot binary_hot
+grid,22,22,128,200,models,5.931683,5.976701,0.75894,oxygen single_hot binary_hot
+binary-11,1,22,204,historical,zones,9.824511,9.824511,0.0,none
+binary-12,1,22,204,historical,zones,10.485328,10.485328,0.0,none
+binary-13,1,22,204,historical,zones,10.47338,10.47338,0.0,none
+binary-14,1,22,204,historical,zones,10.028145,10.028145,0.0,none
+binary-14p64,1,22,204,historical,zones,10.549362,10.549362,0.0,none
+binary-15,1,22,204,historical,zones,10.706592,10.706592,0.0,none
+binary-16,1,22,204,historical,zones,10.401924,10.401924,0.0,none
+binary-17,1,22,204,historical,zones,10.69529,10.69529,0.0,none
+binary-18,1,22,204,historical,zones,10.677016,10.677016,0.0,none
+binary-20,1,22,204,historical,zones,10.563853,10.563853,0.0,none
+binary-21,1,22,204,historical,zones,10.561589,10.561589,0.0,none
+single-11,1,22,204,historical,zones,11.150885,11.150885,0.0,none
+single-12,1,22,204,historical,zones,11.498053,11.498053,0.0,none
+single-14,1,22,204,historical,zones,12.138095,12.138095,0.0,none
+single-14p64,1,22,204,historical,zones,11.65243,11.65243,0.0,none
+single-15,1,22,204,historical,zones,12.172104,12.172104,0.0,none
+single-16,1,22,204,historical,zones,12.251022,12.251022,0.0,none
+single-17,1,22,204,historical,zones,12.232926,12.232926,0.0,none
+single-18,1,22,204,historical,zones,12.169239,12.169239,0.0,none
+single-19,1,22,204,historical,zones,12.218859,12.218859,0.0,none
+single-20,1,22,204,historical,zones,12.109525,12.109525,0.0,none
+single-21,1,22,204,historical,zones,11.662488,11.662488,0.0,none
+single,11,22,204,historical,zones,12.138099,12.138099,0.0,none
+binary,11,22,204,historical,zones,10.568337,10.568337,0.0,none
+grid,22,22,204,historical,zones,11.631263,11.631263,0.0,none
+binary-11,1,22,204,historical,iterations,9.997651,9.997651,0.0,none
+binary-12,1,22,204,historical,iterations,11.088894,11.088894,0.0,none
+binary-13,1,22,204,historical,iterations,11.072359,11.072359,0.0,none
+binary-14,1,22,204,historical,iterations,10.508078,10.508078,0.0,none
+binary-14p64,1,22,204,historical,iterations,11.214176,11.214176,0.0,none
+binary-15,1,22,204,historical,iterations,11.487215,11.487215,0.0,none
+binary-16,1,22,204,historical,iterations,10.97329,10.97329,0.0,none
+binary-17,1,22,204,historical,iterations,11.605643,11.605643,0.0,none
+binary-18,1,22,204,historical,iterations,11.455793,11.455793,0.0,none
+binary-20,1,22,204,historical,iterations,11.245541,11.245541,0.0,none
+binary-21,1,22,204,historical,iterations,11.310966,11.310966,0.0,none
+single-11,1,22,204,historical,iterations,11.229616,11.229616,0.0,none
+single-12,1,22,204,historical,iterations,11.582679,11.582679,0.0,none
+single-14,1,22,204,historical,iterations,12.233176,12.233176,0.0,none
+single-14p64,1,22,204,historical,iterations,11.718157,11.718157,0.0,none
+single-15,1,22,204,historical,iterations,12.267211,12.267211,0.0,none
+single-16,1,22,204,historical,iterations,12.348,12.348,0.0,none
+single-17,1,22,204,historical,iterations,12.326099,12.326099,0.0,none
+single-18,1,22,204,historical,iterations,12.257124,12.257124,0.0,none
+single-19,1,22,204,historical,iterations,12.309508,12.309508,0.0,none
+single-20,1,22,204,historical,iterations,12.167507,12.167507,0.0,none
+single-21,1,22,204,historical,iterations,11.718636,11.718636,0.0,none
+single,11,22,204,historical,iterations,12.22438,12.22438,0.0,none
+binary,11,22,204,historical,iterations,11.303518,11.303518,0.0,none
+grid,22,22,204,historical,iterations,11.91851,11.91851,0.0,none
+binary-11,1,22,204,historical,models,10.413965,10.413965,0.0,none
+binary-12,1,22,204,historical,models,10.720908,10.720908,0.0,none
+binary-13,1,22,204,historical,models,10.757556,10.757556,0.0,none
+binary-14,1,22,204,historical,models,10.639072,10.639072,0.0,none
+binary-14p64,1,22,204,historical,models,10.813321,10.813321,0.0,none
+binary-15,1,22,204,historical,models,10.854718,10.854718,0.0,none
+binary-16,1,22,204,historical,models,10.747151,10.747151,0.0,none
+binary-17,1,22,204,historical,models,10.900166,10.900166,0.0,none
+binary-18,1,22,204,historical,models,10.874922,10.874922,0.0,none
+binary-20,1,22,204,historical,models,10.849012,10.849012,0.0,none
+binary-21,1,22,204,historical,models,10.852045,10.852045,0.0,none
+single-11,1,22,204,historical,models,11.579352,11.579352,0.0,none
+single-12,1,22,204,historical,models,11.83829,11.83829,0.0,none
+single-14,1,22,204,historical,models,12.24231,12.24231,0.0,none
+single-14p64,1,22,204,historical,models,11.942835,11.942835,0.0,none
+single-15,1,22,204,historical,models,12.263635,12.263635,0.0,none
+single-16,1,22,204,historical,models,12.303569,12.303569,0.0,none
+single-17,1,22,204,historical,models,12.292074,12.292074,0.0,none
+single-18,1,22,204,historical,models,12.251785,12.251785,0.0,none
+single-19,1,22,204,historical,models,12.280067,12.280067,0.0,none
+single-20,1,22,204,historical,models,12.227158,12.227158,0.0,none
+single-21,1,22,204,historical,models,11.941626,11.941626,0.0,none
+single,11,22,204,historical,models,12.241319,12.241319,0.0,none
+binary,11,22,204,historical,models,10.839283,10.839283,0.0,none
+grid,22,22,204,historical,models,11.811731,11.811731,0.0,none
+binary-11,1,22,204,1000,zones,9.724168,9.724168,0.0,none
+binary-12,1,22,204,1000,zones,9.899124,9.899124,0.0,none
+binary-13,1,22,204,1000,zones,9.780845,9.780845,0.0,none
+binary-14,1,22,204,1000,zones,8.852002,8.852002,0.0,none
+binary-14p64,1,22,204,1000,zones,9.279418,9.279418,0.0,none
+binary-15,1,22,204,1000,zones,9.934305,9.934305,0.0,none
+binary-16,1,22,204,1000,zones,9.609621,9.609621,0.0,none
+binary-17,1,22,204,1000,zones,7.348386,7.348386,0.0,none
+binary-18,1,22,204,1000,zones,8.917052,8.917052,0.0,none
+binary-20,1,22,204,1000,zones,8.221221,8.221221,0.0,none
+binary-21,1,22,204,1000,zones,7.558731,7.558731,0.0,none
+single-11,1,22,204,1000,zones,10.401824,10.401824,0.0,none
+single-12,1,22,204,1000,zones,10.397981,10.397981,0.0,none
+single-14,1,22,204,1000,zones,10.337998,10.337998,0.0,none
+single-14p64,1,22,204,1000,zones,10.307592,10.307592,0.0,none
+single-15,1,22,204,1000,zones,10.303808,10.303808,0.0,none
+single-16,1,22,204,1000,zones,10.337091,10.337091,0.0,none
+single-17,1,22,204,1000,zones,10.352651,10.352651,0.0,none
+single-18,1,22,204,1000,zones,10.396223,10.396223,0.0,none
+single-19,1,22,204,1000,zones,10.378043,10.378043,0.0,none
+single-20,1,22,204,1000,zones,10.203533,10.203533,0.0,none
+single-21,1,22,204,1000,zones,10.380043,10.380043,0.0,none
+single,11,22,204,1000,zones,10.342503,10.342503,0.0,none
+binary,11,22,204,1000,zones,8.834146,8.834146,0.0,none
+grid,22,22,204,1000,zones,9.618135,9.618135,0.0,none
+binary-11,1,22,204,1000,iterations,9.859248,9.859248,0.0,none
+binary-12,1,22,204,1000,iterations,10.018651,10.018651,0.0,none
+binary-13,1,22,204,1000,iterations,9.83902,9.83902,0.0,none
+binary-14,1,22,204,1000,iterations,8.861565,8.861565,0.0,none
+binary-14p64,1,22,204,1000,iterations,9.050299,9.050299,0.0,none
+binary-15,1,22,204,1000,iterations,10.024127,10.024127,0.0,none
+binary-16,1,22,204,1000,iterations,9.625114,9.625114,0.0,none
+binary-17,1,22,204,1000,iterations,7.365276,7.365276,0.0,none
+binary-18,1,22,204,1000,iterations,8.583693,8.583693,0.0,none
+binary-20,1,22,204,1000,iterations,7.618174,7.618174,0.0,none
+binary-21,1,22,204,1000,iterations,7.110358,7.110358,0.0,none
+single-11,1,22,204,1000,iterations,10.453914,10.453914,0.0,none
+single-12,1,22,204,1000,iterations,10.442926,10.442926,0.0,none
+single-14,1,22,204,1000,iterations,10.380133,10.380133,0.0,none
+single-14p64,1,22,204,1000,iterations,10.35243,10.35243,0.0,none
+single-15,1,22,204,1000,iterations,10.316755,10.316755,0.0,none
+single-16,1,22,204,1000,iterations,10.367708,10.367708,0.0,none
+single-17,1,22,204,1000,iterations,10.401909,10.401909,0.0,none
+single-18,1,22,204,1000,iterations,10.445877,10.445877,0.0,none
+single-19,1,22,204,1000,iterations,10.423369,10.423369,0.0,none
+single-20,1,22,204,1000,iterations,10.056313,10.056313,0.0,none
+single-21,1,22,204,1000,iterations,10.387971,10.387971,0.0,none
+single,11,22,204,1000,iterations,10.354583,10.354583,0.0,none
+binary,11,22,204,1000,iterations,8.63261,8.63261,0.0,none
+grid,22,22,204,1000,iterations,9.512414,9.512414,0.0,none
+binary-11,1,22,204,1000,models,10.440308,10.440308,0.0,none
+binary-12,1,22,204,1000,models,10.662053,10.662053,0.0,none
+binary-13,1,22,204,1000,models,10.55789,10.55789,0.0,none
+binary-14,1,22,204,1000,models,10.315378,10.315378,0.0,none
+binary-14p64,1,22,204,1000,models,10.429276,10.429276,0.0,none
+binary-15,1,22,204,1000,models,10.627894,10.627894,0.0,none
+binary-16,1,22,204,1000,models,10.537923,10.537923,0.0,none
+binary-17,1,22,204,1000,models,9.938361,9.938361,0.0,none
+binary-18,1,22,204,1000,models,10.335459,10.335459,0.0,none
+binary-20,1,22,204,1000,models,9.941247,9.941247,0.0,none
+binary-21,1,22,204,1000,models,9.543947,9.543947,0.0,none
+single-11,1,22,204,1000,models,10.901804,10.901804,0.0,none
+single-12,1,22,204,1000,models,10.947948,10.947948,0.0,none
+single-14,1,22,204,1000,models,10.974388,10.974388,0.0,none
+single-14p64,1,22,204,1000,models,10.74603,10.74603,0.0,none
+single-15,1,22,204,1000,models,10.981726,10.981726,0.0,none
+single-16,1,22,204,1000,models,10.916619,10.916619,0.0,none
+single-17,1,22,204,1000,models,10.770151,10.770151,0.0,none
+single-18,1,22,204,1000,models,10.698413,10.698413,0.0,none
+single-19,1,22,204,1000,models,10.675102,10.675102,0.0,none
+single-20,1,22,204,1000,models,10.617004,10.617004,0.0,none
+single-21,1,22,204,1000,models,10.784023,10.784023,0.0,none
+single,11,22,204,1000,models,10.782022,10.782022,0.0,none
+binary,11,22,204,1000,models,10.249051,10.249051,0.0,none
+grid,22,22,204,1000,models,10.534906,10.534906,0.0,none
+binary-11,1,22,204,200,zones,9.686908,9.686908,0.0,none
+binary-12,1,22,204,200,zones,9.799205,9.799205,0.0,none
+binary-13,1,22,204,200,zones,9.647132,9.647132,0.0,none
+binary-14,1,22,204,200,zones,8.616485,8.616485,0.0,none
+binary-14p64,1,22,204,200,zones,9.05728,9.05728,0.0,none
+binary-15,1,22,204,200,zones,9.818806,9.818806,0.0,none
+binary-16,1,22,204,200,zones,9.451206,9.451206,0.0,none
+binary-17,1,22,204,200,zones,7.019138,7.019138,0.0,none
+binary-18,1,22,204,200,zones,8.656911,8.656911,0.0,none
+binary-20,1,22,204,200,zones,8.04269,8.04269,0.0,none
+binary-21,1,22,204,200,zones,7.362287,7.362287,0.0,none
+single-11,1,22,204,200,zones,10.246225,10.246225,0.0,none
+single-12,1,22,204,200,zones,10.18625,10.18625,0.0,none
+single-14,1,22,204,200,zones,10.053397,10.053397,0.0,none
+single-14p64,1,22,204,200,zones,10.135503,10.135503,0.0,none
+single-15,1,22,204,200,zones,10.015562,10.015562,0.0,none
+single-16,1,22,204,200,zones,10.105838,10.105838,0.0,none
+single-17,1,22,204,200,zones,10.198329,10.198329,0.0,none
+single-18,1,22,204,200,zones,10.297984,10.297984,0.0,none
+single-19,1,22,204,200,zones,10.268494,10.268494,0.0,none
+single-20,1,22,204,200,zones,10.082869,10.082869,0.0,none
+single-21,1,22,204,200,zones,10.239962,10.239962,0.0,none
+single,11,22,204,200,zones,10.183718,10.183718,0.0,none
+binary,11,22,204,200,zones,8.637156,8.637156,0.0,none
+grid,22,22,204,200,zones,9.446215,9.446215,0.0,none
+binary-11,1,22,204,200,iterations,9.808703,9.808703,0.0,none
+binary-12,1,22,204,200,iterations,9.836083,9.836083,0.0,none
+binary-13,1,22,204,200,iterations,9.606598,9.606598,0.0,none
+binary-14,1,22,204,200,iterations,8.539791,8.539791,0.0,none
+binary-14p64,1,22,204,200,iterations,8.693827,8.693827,0.0,none
+binary-15,1,22,204,200,iterations,9.806554,9.806554,0.0,none
+binary-16,1,22,204,200,iterations,9.360593,9.360593,0.0,none
+binary-17,1,22,204,200,iterations,6.948402,6.948402,0.0,none
+binary-18,1,22,204,200,iterations,8.191661,8.191661,0.0,none
+binary-20,1,22,204,200,iterations,7.376948,7.376948,0.0,none
+binary-21,1,22,204,200,iterations,6.868882,6.868882,0.0,none
+single-11,1,22,204,200,iterations,10.297196,10.297196,0.0,none
+single-12,1,22,204,200,iterations,10.229167,10.229167,0.0,none
+single-14,1,22,204,200,iterations,10.098714,10.098714,0.0,none
+single-14p64,1,22,204,200,iterations,10.187297,10.187297,0.0,none
+single-15,1,22,204,200,iterations,10.026755,10.026755,0.0,none
+single-16,1,22,204,200,iterations,10.138765,10.138765,0.0,none
+single-17,1,22,204,200,iterations,10.253684,10.253684,0.0,none
+single-18,1,22,204,200,iterations,10.35192,10.35192,0.0,none
+single-19,1,22,204,200,iterations,10.31923,10.31923,0.0,none
+single-20,1,22,204,200,iterations,9.935137,9.935137,0.0,none
+single-21,1,22,204,200,iterations,10.24961,10.24961,0.0,none
+single,11,22,204,200,iterations,10.198648,10.198648,0.0,none
+binary,11,22,204,200,iterations,8.350508,8.350508,0.0,none
+grid,22,22,204,200,iterations,9.300464,9.300464,0.0,none
+binary-11,1,22,204,200,models,10.450176,10.450176,0.0,none
+binary-12,1,22,204,200,models,10.650093,10.650093,0.0,none
+binary-13,1,22,204,200,models,10.509858,10.509858,0.0,none
+binary-14,1,22,204,200,models,10.230158,10.230158,0.0,none
+binary-14p64,1,22,204,200,models,10.334655,10.334655,0.0,none
+binary-15,1,22,204,200,models,10.581597,10.581597,0.0,none
+binary-16,1,22,204,200,models,10.485794,10.485794,0.0,none
+binary-17,1,22,204,200,models,9.755934,9.755934,0.0,none
+binary-18,1,22,204,200,models,10.209842,10.209842,0.0,none
+binary-20,1,22,204,200,models,9.823717,9.823717,0.0,none
+binary-21,1,22,204,200,models,9.380401,9.380401,0.0,none
+single-11,1,22,204,200,models,10.72937,10.72937,0.0,none
+single-12,1,22,204,200,models,10.731825,10.731825,0.0,none
+single-14,1,22,204,200,models,10.676128,10.676128,0.0,none
+single-14p64,1,22,204,200,models,10.529666,10.529666,0.0,none
+single-15,1,22,204,200,models,10.6772,10.6772,0.0,none
+single-16,1,22,204,200,models,10.649021,10.649021,0.0,none
+single-17,1,22,204,200,models,10.567106,10.567106,0.0,none
+single-18,1,22,204,200,models,10.563721,10.563721,0.0,none
+single-19,1,22,204,200,models,10.523055,10.523055,0.0,none
+single-20,1,22,204,200,models,10.450851,10.450851,0.0,none
+single-21,1,22,204,200,models,10.608642,10.608642,0.0,none
+single,11,22,204,200,models,10.584197,10.584197,0.0,none
+binary,11,22,204,200,models,10.157593,10.157593,0.0,none
+grid,22,22,204,200,models,10.38847,10.38847,0.0,none
+binary-11,1,22,128,historical,zones,5.898855,6.745599,14.35438,"strict mixing predictor, all five late phases"
+binary-12,1,22,128,historical,zones,7.856615,9.064894,15.37913,"strict mixing predictor, all five late phases"
+binary-13,1,22,128,historical,zones,7.871023,8.946055,13.6581,"strict mixing predictor, all five late phases"
+binary-14,1,22,128,historical,zones,7.219214,8.166572,13.12273,"strict mixing predictor, all five late phases"
+binary-14p64,1,22,128,historical,zones,8.280085,9.332915,12.71521,"strict mixing predictor, all five late phases"
+binary-15,1,22,128,historical,zones,8.523255,9.626779,12.94721,"strict mixing predictor, all five late phases"
+binary-16,1,22,128,historical,zones,7.761546,8.802568,13.41256,"strict mixing predictor, all five late phases"
+binary-17,1,22,128,historical,zones,8.84273,9.843942,11.32243,"strict mixing predictor, all five late phases"
+binary-18,1,22,128,historical,zones,8.676451,9.702962,11.831,"strict mixing predictor, all five late phases"
+binary-20,1,22,128,historical,zones,8.521941,9.489593,11.35483,"strict mixing predictor, all five late phases"
+binary-21,1,22,128,historical,zones,8.588728,9.544314,11.12605,"strict mixing predictor, all five late phases"
+single-11,1,22,128,historical,zones,7.847572,9.041095,15.20882,"strict mixing predictor, all five late phases"
+single-12,1,22,128,historical,zones,8.452779,9.654718,14.21945,"strict mixing predictor, all five late phases"
+single-14,1,22,128,historical,zones,9.548488,10.738737,12.46531,"strict mixing predictor, all five late phases"
+single-14p64,1,22,128,historical,zones,8.701863,9.856301,13.26656,"strict mixing predictor, all five late phases"
+single-15,1,22,128,historical,zones,9.606674,10.795209,12.37197,"strict mixing predictor, all five late phases"
+single-16,1,22,128,historical,zones,9.737276,10.919053,12.13663,"strict mixing predictor, all five late phases"
+single-17,1,22,128,historical,zones,9.700904,10.873661,12.08915,"strict mixing predictor, all five late phases"
+single-18,1,22,128,historical,zones,9.582807,10.752338,12.20447,"strict mixing predictor, all five late phases"
+single-19,1,22,128,historical,zones,9.67522,10.85011,12.14329,"strict mixing predictor, all five late phases"
+single-20,1,22,128,historical,zones,9.490579,10.653595,12.25443,"strict mixing predictor, all five late phases"
+single-21,1,22,128,historical,zones,8.686072,9.830027,13.16999,"strict mixing predictor, all five late phases"
+single,11,22,128,historical,zones,9.537765,10.714481,12.33744,"strict mixing predictor, all five late phases"
+binary,11,22,128,historical,zones,8.421349,9.434573,12.03161,"strict mixing predictor, all five late phases"
+grid,22,22,128,historical,zones,9.175231,10.298091,12.23795,"strict mixing predictor, all five late phases"
+binary-11,1,22,128,historical,iterations,6.715752,7.197162,7.16837,"strict mixing predictor, all five late phases"
+binary-12,1,22,128,historical,iterations,9.930344,10.744139,8.19503,"strict mixing predictor, all five late phases"
+binary-13,1,22,128,historical,iterations,9.931366,10.591948,6.65147,"strict mixing predictor, all five late phases"
+binary-14,1,22,128,historical,iterations,8.875337,9.450063,6.47554,"strict mixing predictor, all five late phases"
+binary-14p64,1,22,128,historical,iterations,10.592518,11.221702,5.93989,"strict mixing predictor, all five late phases"
+binary-15,1,22,128,historical,iterations,11.153817,11.835653,6.11303,"strict mixing predictor, all five late phases"
+binary-16,1,22,128,historical,iterations,9.748439,10.377766,6.45567,"strict mixing predictor, all five late phases"
+binary-17,1,22,128,historical,iterations,11.823239,12.419089,5.03965,"strict mixing predictor, all five late phases"
+binary-18,1,22,128,historical,iterations,11.336225,11.934827,5.28044,"strict mixing predictor, all five late phases"
+binary-20,1,22,128,historical,iterations,10.921018,11.456849,4.90642,"strict mixing predictor, all five late phases"
+binary-21,1,22,128,historical,iterations,11.134199,11.670402,4.81582,"strict mixing predictor, all five late phases"
+single-11,1,22,128,historical,iterations,9.382915,10.12974,7.95941,"strict mixing predictor, all five late phases"
+single-12,1,22,128,historical,iterations,10.338025,11.096754,7.33921,"strict mixing predictor, all five late phases"
+single-14,1,22,128,historical,iterations,12.127046,12.88494,6.24962,"strict mixing predictor, all five late phases"
+single-14p64,1,22,128,historical,iterations,10.665497,11.366801,6.57545,"strict mixing predictor, all five late phases"
+single-15,1,22,128,historical,iterations,12.227948,12.983565,6.17943,"strict mixing predictor, all five late phases"
+single-16,1,22,128,historical,iterations,12.448937,13.19699,6.00897,"strict mixing predictor, all five late phases"
+single-17,1,22,128,historical,iterations,12.371555,13.106499,5.9406,"strict mixing predictor, all five late phases"
+single-18,1,22,128,historical,iterations,12.155066,12.881435,5.97585,"strict mixing predictor, all five late phases"
+single-19,1,22,128,historical,iterations,12.319984,13.055034,5.96632,"strict mixing predictor, all five late phases"
+single-20,1,22,128,historical,iterations,11.941962,12.655647,5.97628,"strict mixing predictor, all five late phases"
+single-21,1,22,128,historical,iterations,10.624908,11.308113,6.43022,"strict mixing predictor, all five late phases"
+single,11,22,128,historical,iterations,12.082881,12.819534,6.09667,"strict mixing predictor, all five late phases"
+binary,11,22,128,historical,iterations,10.90041,11.499566,5.49664,"strict mixing predictor, all five late phases"
+grid,22,22,128,historical,iterations,11.681103,12.369357,5.89203,"strict mixing predictor, all five late phases"
+binary-11,1,22,128,historical,models,6.427338,7.437976,15.72405,"strict mixing predictor, all five late phases"
+binary-12,1,22,128,historical,models,8.299729,9.517558,14.67312,"strict mixing predictor, all five late phases"
+binary-13,1,22,128,historical,models,8.374913,9.506693,13.51393,"strict mixing predictor, all five late phases"
+binary-14,1,22,128,historical,models,8.083126,9.205682,13.88765,"strict mixing predictor, all five late phases"
+binary-14p64,1,22,128,historical,models,8.745733,9.860636,12.74797,"strict mixing predictor, all five late phases"
+binary-15,1,22,128,historical,models,8.840635,9.960271,12.66466,"strict mixing predictor, all five late phases"
+binary-16,1,22,128,historical,models,8.328185,9.451711,13.49065,"strict mixing predictor, all five late phases"
+binary-17,1,22,128,historical,models,9.161379,10.237882,11.75045,"strict mixing predictor, all five late phases"
+binary-18,1,22,128,historical,models,9.019537,10.106767,12.05417,"strict mixing predictor, all five late phases"
+binary-20,1,22,128,historical,models,8.985377,10.053035,11.88217,"strict mixing predictor, all five late phases"
+binary-21,1,22,128,historical,models,9.04993,10.111505,11.7302,"strict mixing predictor, all five late phases"
+single-11,1,22,128,historical,models,8.460103,9.681503,14.43718,"strict mixing predictor, all five late phases"
+single-12,1,22,128,historical,models,8.949372,10.164626,13.57921,"strict mixing predictor, all five late phases"
+single-14,1,22,128,historical,models,9.710601,10.902391,12.27308,"strict mixing predictor, all five late phases"
+single-14p64,1,22,128,historical,models,9.158768,10.341216,12.91056,"strict mixing predictor, all five late phases"
+single-15,1,22,128,historical,models,9.74968,10.939666,12.20539,"strict mixing predictor, all five late phases"
+single-16,1,22,128,historical,models,9.821384,11.005141,12.05285,"strict mixing predictor, all five late phases"
+single-17,1,22,128,historical,models,9.798389,10.977344,12.03213,"strict mixing predictor, all five late phases"
+single-18,1,22,128,historical,models,9.721422,10.898491,12.10799,"strict mixing predictor, all five late phases"
+single-19,1,22,128,historical,models,9.777723,10.95701,12.06096,"strict mixing predictor, all five late phases"
+single-20,1,22,128,historical,models,9.682419,10.859306,12.15489,"strict mixing predictor, all five late phases"
+single-21,1,22,128,historical,models,9.129042,10.301984,12.84847,"strict mixing predictor, all five late phases"
+single,11,22,128,historical,models,9.705171,10.887841,12.18598,"strict mixing predictor, all five late phases"
+binary,11,22,128,historical,models,8.887954,9.978946,12.27495,"strict mixing predictor, all five late phases"
+grid,22,22,128,historical,models,9.457261,10.612272,12.21295,"strict mixing predictor, all five late phases"
+binary-11,1,22,128,1000,zones,5.521957,6.1927,12.14683,"strict mixing predictor, all five late phases"
+binary-12,1,22,128,1000,zones,5.832182,6.510813,11.63597,"strict mixing predictor, all five late phases"
+binary-13,1,22,128,1000,zones,5.794548,6.446759,11.2556,"strict mixing predictor, all five late phases"
+binary-14,1,22,128,1000,zones,5.111963,5.568862,8.93784,"strict mixing predictor, all five late phases"
+binary-14p64,1,22,128,1000,zones,5.464165,5.991869,9.65754,"strict mixing predictor, all five late phases"
+binary-15,1,22,128,1000,zones,5.903254,6.575274,11.38389,"strict mixing predictor, all five late phases"
+binary-16,1,22,128,1000,zones,5.666022,6.273307,10.71801,"strict mixing predictor, all five late phases"
+binary-17,1,22,128,1000,zones,4.241334,4.469493,5.37942,"strict mixing predictor, all five late phases"
+binary-18,1,22,128,1000,zones,5.208381,5.655454,8.58372,"strict mixing predictor, all five late phases"
+binary-20,1,22,128,1000,zones,4.627955,4.966143,7.3075,"strict mixing predictor, all five late phases"
+binary-21,1,22,128,1000,zones,4.262347,4.521554,6.08132,"strict mixing predictor, all five late phases"
+single-11,1,22,128,1000,zones,6.190664,6.995791,13.0055,"strict mixing predictor, all five late phases"
+single-12,1,22,128,1000,zones,6.237908,7.021818,12.56687,"strict mixing predictor, all five late phases"
+single-14,1,22,128,1000,zones,6.244172,6.989857,11.9421,"strict mixing predictor, all five late phases"
+single-14p64,1,22,128,1000,zones,6.113358,6.89579,12.79873,"strict mixing predictor, all five late phases"
+single-15,1,22,128,1000,zones,6.208975,6.939863,11.77148,"strict mixing predictor, all five late phases"
+single-16,1,22,128,1000,zones,6.177792,6.926673,12.12215,"strict mixing predictor, all five late phases"
+single-17,1,22,128,1000,zones,6.114069,6.896358,12.7949,"strict mixing predictor, all five late phases"
+single-18,1,22,128,1000,zones,6.079765,6.886424,13.26793,"strict mixing predictor, all five late phases"
+single-19,1,22,128,1000,zones,6.087623,6.895986,13.2788,"strict mixing predictor, all five late phases"
+single-20,1,22,128,1000,zones,5.943117,6.696577,12.67786,"strict mixing predictor, all five late phases"
+single-21,1,22,128,1000,zones,6.124198,6.916502,12.93727,"strict mixing predictor, all five late phases"
+single,11,22,128,1000,zones,6.114831,6.895124,12.76066,"strict mixing predictor, all five late phases"
+binary,11,22,128,1000,zones,5.056771,5.498504,8.73548,"strict mixing predictor, all five late phases"
+grid,22,22,128,1000,zones,5.566369,6.158499,10.63763,"strict mixing predictor, all five late phases"
+binary-11,1,22,128,1000,iterations,6.209104,6.552545,5.53125,"strict mixing predictor, all five late phases"
+binary-12,1,22,128,1000,iterations,6.629741,6.954035,4.8915,"strict mixing predictor, all five late phases"
+binary-13,1,22,128,1000,iterations,6.513171,6.8143,4.62339,"strict mixing predictor, all five late phases"
+binary-14,1,22,128,1000,iterations,5.662559,5.867519,3.61956,"strict mixing predictor, all five late phases"
+binary-14p64,1,22,128,1000,iterations,5.880343,6.089147,3.55088,"strict mixing predictor, all five late phases"
+binary-15,1,22,128,1000,iterations,6.699846,6.99642,4.42658,"strict mixing predictor, all five late phases"
+binary-16,1,22,128,1000,iterations,6.338011,6.607284,4.24854,"strict mixing predictor, all five late phases"
+binary-17,1,22,128,1000,iterations,4.63957,4.734647,2.04926,"strict mixing predictor, all five late phases"
+binary-18,1,22,128,1000,iterations,5.505622,5.672553,3.03201,"strict mixing predictor, all five late phases"
+binary-20,1,22,128,1000,iterations,4.667758,4.781377,2.43412,"strict mixing predictor, all five late phases"
+binary-21,1,22,128,1000,iterations,4.362133,4.454273,2.11227,"strict mixing predictor, all five late phases"
+single-11,1,22,128,1000,iterations,6.997253,7.383844,5.5249,"strict mixing predictor, all five late phases"
+single-12,1,22,128,1000,iterations,7.077332,7.440146,5.12642,"strict mixing predictor, all five late phases"
+single-14,1,22,128,1000,iterations,7.087443,7.427557,4.79883,"strict mixing predictor, all five late phases"
+single-14p64,1,22,128,1000,iterations,6.884719,7.241188,5.17768,"strict mixing predictor, all five late phases"
+single-15,1,22,128,1000,iterations,7.023552,7.349163,4.63599,"strict mixing predictor, all five late phases"
+single-16,1,22,128,1000,iterations,6.983358,7.318351,4.79702,"strict mixing predictor, all five late phases"
+single-17,1,22,128,1000,iterations,6.892146,7.24304,5.09122,"strict mixing predictor, all five late phases"
+single-18,1,22,128,1000,iterations,6.836014,7.195221,5.25463,"strict mixing predictor, all five late phases"
+single-19,1,22,128,1000,iterations,6.839194,7.2003,5.27995,"strict mixing predictor, all five late phases"
+single-20,1,22,128,1000,iterations,6.470962,6.784032,4.83808,"strict mixing predictor, all five late phases"
+single-21,1,22,128,1000,iterations,6.861796,7.213149,5.12042,"strict mixing predictor, all five late phases"
+single,11,22,128,1000,iterations,6.856367,7.20471,5.08058,"strict mixing predictor, all five late phases"
+binary,11,22,128,1000,iterations,5.42491,5.605598,3.33071,"strict mixing predictor, all five late phases"
+grid,22,22,128,1000,iterations,6.092558,6.344763,4.13956,"strict mixing predictor, all five late phases"
+binary-11,1,22,128,1000,models,6.096255,6.957736,14.13132,"strict mixing predictor, all five late phases"
+binary-12,1,22,128,1000,models,6.540298,7.421113,13.46751,"strict mixing predictor, all five late phases"
+binary-13,1,22,128,1000,models,6.550627,7.417589,13.23479,"strict mixing predictor, all five late phases"
+binary-14,1,22,128,1000,models,6.329199,7.125076,12.57469,"strict mixing predictor, all five late phases"
+binary-14p64,1,22,128,1000,models,6.531763,7.352992,12.57285,"strict mixing predictor, all five late phases"
+binary-15,1,22,128,1000,models,6.620977,7.488934,13.1092,"strict mixing predictor, all five late phases"
+binary-16,1,22,128,1000,models,6.533028,7.38879,13.09901,"strict mixing predictor, all five late phases"
+binary-17,1,22,128,1000,models,6.04762,6.686775,10.5687,"strict mixing predictor, all five late phases"
+binary-18,1,22,128,1000,models,6.471364,7.250773,12.04397,"strict mixing predictor, all five late phases"
+binary-20,1,22,128,1000,models,5.920312,6.596342,11.41882,"strict mixing predictor, all five late phases"
+binary-21,1,22,128,1000,models,5.62582,6.211574,10.41189,"strict mixing predictor, all five late phases"
+single-11,1,22,128,1000,models,6.717773,7.646687,13.82771,"strict mixing predictor, all five late phases"
+single-12,1,22,128,1000,models,6.816833,7.742971,13.58605,"strict mixing predictor, all five late phases"
+single-14,1,22,128,1000,models,6.952186,7.871599,13.2248,"strict mixing predictor, all five late phases"
+single-14p64,1,22,128,1000,models,6.617938,7.526117,13.72299,"strict mixing predictor, all five late phases"
+single-15,1,22,128,1000,models,6.96409,7.879644,13.14679,"strict mixing predictor, all five late phases"
+single-16,1,22,128,1000,models,6.837897,7.747521,13.30269,"strict mixing predictor, all five late phases"
+single-17,1,22,128,1000,models,6.600479,7.5006,13.63721,"strict mixing predictor, all five late phases"
+single-18,1,22,128,1000,models,6.421266,7.312848,13.88483,"strict mixing predictor, all five late phases"
+single-19,1,22,128,1000,models,6.437233,7.331333,13.88951,"strict mixing predictor, all five late phases"
+single-20,1,22,128,1000,models,6.400563,7.274862,13.65972,"strict mixing predictor, all five late phases"
+single-21,1,22,128,1000,models,6.57099,7.472568,13.72058,"strict mixing predictor, all five late phases"
+single,11,22,128,1000,models,6.60786,7.510187,13.65536,"strict mixing predictor, all five late phases"
+binary,11,22,128,1000,models,6.225887,6.989375,12.26312,"strict mixing predictor, all five late phases"
+grid,22,22,128,1000,models,6.426319,7.261058,12.98938,"strict mixing predictor, all five late phases"
+binary-11,1,22,128,200,zones,5.378215,5.987417,11.32722,"strict mixing predictor, all five late phases"
+binary-12,1,22,128,200,zones,5.480673,6.084131,11.01066,"strict mixing predictor, all five late phases"
+binary-13,1,22,128,200,zones,5.395058,5.977994,10.805,"strict mixing predictor, all five late phases"
+binary-14,1,22,128,200,zones,4.716623,5.102771,8.18696,"strict mixing predictor, all five late phases"
+binary-14p64,1,22,128,200,zones,5.003275,5.462217,9.17283,"strict mixing predictor, all five late phases"
+binary-15,1,22,128,200,zones,5.513107,6.128082,11.15478,"strict mixing predictor, all five late phases"
+binary-16,1,22,128,200,zones,5.255096,5.791357,10.20459,"strict mixing predictor, all five late phases"
+binary-17,1,22,128,200,zones,3.894813,4.087895,4.95741,"strict mixing predictor, all five late phases"
+binary-18,1,22,128,200,zones,4.752789,5.141144,8.1711,"strict mixing predictor, all five late phases"
+binary-20,1,22,128,200,zones,4.375241,4.683913,7.05497,"strict mixing predictor, all five late phases"
+binary-21,1,22,128,200,zones,4.034764,4.269934,5.82859,"strict mixing predictor, all five late phases"
+single-11,1,22,128,200,zones,5.825418,6.555407,12.5311,"strict mixing predictor, all five late phases"
+single-12,1,22,128,200,zones,5.790236,6.498882,12.23864,"strict mixing predictor, all five late phases"
+single-14,1,22,128,200,zones,5.707423,6.384184,11.85756,"strict mixing predictor, all five late phases"
+single-14p64,1,22,128,200,zones,5.765441,6.499735,12.73613,"strict mixing predictor, all five late phases"
+single-15,1,22,128,200,zones,5.673621,6.336155,11.67745,"strict mixing predictor, all five late phases"
+single-16,1,22,128,200,zones,5.733144,6.42802,12.12033,"strict mixing predictor, all five late phases"
+single-17,1,22,128,200,zones,5.803593,6.549726,12.8564,"strict mixing predictor, all five late phases"
+single-18,1,22,128,200,zones,5.872351,6.655226,13.33154,"strict mixing predictor, all five late phases"
+single-19,1,22,128,200,zones,5.8593,6.641626,13.35187,"strict mixing predictor, all five late phases"
+single-20,1,22,128,200,zones,5.707863,6.433107,12.70605,"strict mixing predictor, all five late phases"
+single-21,1,22,128,200,zones,5.829212,6.581795,12.91054,"strict mixing predictor, all five late phases"
+single,11,22,128,200,zones,5.789978,6.527001,12.72929,"strict mixing predictor, all five late phases"
+binary,11,22,128,200,zones,4.718565,5.107283,8.23806,"strict mixing predictor, all five late phases"
+grid,22,22,128,200,zones,5.234306,5.776289,10.35444,"strict mixing predictor, all five late phases"
+binary-11,1,22,128,200,iterations,6.022744,6.320364,4.9416,"strict mixing predictor, all five late phases"
+binary-12,1,22,128,200,iterations,6.103898,6.371477,4.38374,"strict mixing predictor, all five late phases"
+binary-13,1,22,128,200,iterations,5.927893,6.181833,4.28382,"strict mixing predictor, all five late phases"
+binary-14,1,22,128,200,iterations,5.117788,5.279021,3.15044,"strict mixing predictor, all five late phases"
+binary-14p64,1,22,128,200,iterations,5.242428,5.412058,3.23571,"strict mixing predictor, all five late phases"
+binary-15,1,22,128,200,iterations,6.109862,6.366916,4.2072,"strict mixing predictor, all five late phases"
+binary-16,1,22,128,200,iterations,5.739307,5.961445,3.87047,"strict mixing predictor, all five late phases"
+binary-17,1,22,128,200,iterations,4.162393,4.239673,1.85662,"strict mixing predictor, all five late phases"
+binary-18,1,22,128,200,iterations,4.897152,5.034414,2.80289,"strict mixing predictor, all five late phases"
+binary-20,1,22,128,200,iterations,4.36422,4.465342,2.31707,"strict mixing predictor, all five late phases"
+binary-21,1,22,128,200,iterations,4.091033,4.173137,2.00693,"strict mixing predictor, all five late phases"
+single-11,1,22,128,200,iterations,6.521267,6.850737,5.05224,"strict mixing predictor, all five late phases"
+single-12,1,22,128,200,iterations,6.490317,6.797811,4.73773,"strict mixing predictor, all five late phases"
+single-14,1,22,128,200,iterations,6.392025,6.686169,4.60173,"strict mixing predictor, all five late phases"
+single-14p64,1,22,128,200,iterations,6.449427,6.773131,5.01911,"strict mixing predictor, all five late phases"
+single-15,1,22,128,200,iterations,6.327991,6.608517,4.4331,"strict mixing predictor, all five late phases"
+single-16,1,22,128,200,iterations,6.410329,6.709791,4.67155,"strict mixing predictor, all five late phases"
+single-17,1,22,128,200,iterations,6.501437,6.828535,5.03116,"strict mixing predictor, all five late phases"
+single-18,1,22,128,200,iterations,6.576564,6.919841,5.2197,"strict mixing predictor, all five late phases"
+single-19,1,22,128,200,iterations,6.555656,6.899479,5.24468,"strict mixing predictor, all five late phases"
+single-20,1,22,128,200,iterations,6.18653,6.48222,4.77958,"strict mixing predictor, all five late phases"
+single-21,1,22,128,200,iterations,6.488523,6.812446,4.99225,"strict mixing predictor, all five late phases"
+single,11,22,128,200,iterations,6.446418,6.765412,4.94839,"strict mixing predictor, all five late phases"
+binary,11,22,128,200,iterations,4.971822,5.122829,3.03726,"strict mixing predictor, all five late phases"
+grid,22,22,128,200,iterations,5.658814,5.880577,3.9189,"strict mixing predictor, all five late phases"
+binary-11,1,22,128,200,models,5.966732,6.77344,13.5201,"strict mixing predictor, all five late phases"
+binary-12,1,22,128,200,models,6.156888,6.970098,13.20813,"strict mixing predictor, all five late phases"
+binary-13,1,22,128,200,models,6.089014,6.890595,13.16438,"strict mixing predictor, all five late phases"
+binary-14,1,22,128,200,models,5.853271,6.568752,12.22361,"strict mixing predictor, all five late phases"
+binary-14p64,1,22,128,200,models,5.96967,6.717578,12.52846,"strict mixing predictor, all five late phases"
+binary-15,1,22,128,200,models,6.144247,6.955603,13.20513,"strict mixing predictor, all five late phases"
+binary-16,1,22,128,200,models,6.064655,6.852894,12.99726,"strict mixing predictor, all five late phases"
+binary-17,1,22,128,200,models,5.48401,6.052014,10.35746,"strict mixing predictor, all five late phases"
+binary-18,1,22,128,200,models,5.871887,6.578955,12.04158,"strict mixing predictor, all five late phases"
+binary-20,1,22,128,200,models,5.530218,6.158457,11.36011,"strict mixing predictor, all five late phases"
+binary-21,1,22,128,200,models,5.221939,5.757628,10.25843,"strict mixing predictor, all five late phases"
+single-11,1,22,128,200,models,6.238342,7.090572,13.66116,"strict mixing predictor, all five late phases"
+single-12,1,22,128,200,models,6.257501,7.107761,13.58785,"strict mixing predictor, all five late phases"
+single-14,1,22,128,200,models,6.253585,7.095844,13.46842,"strict mixing predictor, all five late phases"
+single-14p64,1,22,128,200,models,6.123178,6.973232,13.88256,"strict mixing predictor, all five late phases"
+single-15,1,22,128,200,models,6.25293,7.090175,13.38964,"strict mixing predictor, all five late phases"
+single-16,1,22,128,200,models,6.216998,7.060415,13.56631,"strict mixing predictor, all five late phases"
+single-17,1,22,128,200,models,6.13811,6.989655,13.87308,"strict mixing predictor, all five late phases"
+single-18,1,22,128,200,models,6.109986,6.968766,14.05535,"strict mixing predictor, all five late phases"
+single-19,1,22,128,200,models,6.092921,6.950888,14.08137,"strict mixing predictor, all five late phases"
+single-20,1,22,128,200,models,6.035352,6.870022,13.82968,"strict mixing predictor, all five late phases"
+single-21,1,22,128,200,models,6.153454,7.006582,13.86421,"strict mixing predictor, all five late phases"
+single,11,22,128,200,models,6.14621,6.995795,13.82291,"strict mixing predictor, all five late phases"
+binary,11,22,128,200,models,5.787253,6.486417,12.0811,"strict mixing predictor, all five late phases"
+grid,22,22,128,200,models,5.976701,6.753295,12.99369,"strict mixing predictor, all five late phases"
+binary-11,1,22,204,historical,zones,9.824511,11.109101,13.07536,"strict mixing predictor, all five late phases"
+binary-12,1,22,204,historical,zones,10.485328,11.556117,10.21226,"strict mixing predictor, all five late phases"
+binary-13,1,22,204,historical,zones,10.47338,11.570163,10.4721,"strict mixing predictor, all five late phases"
+binary-14,1,22,204,historical,zones,10.028145,11.041241,10.10253,"strict mixing predictor, all five late phases"
+binary-14p64,1,22,204,historical,zones,10.549362,11.581183,9.78089,"strict mixing predictor, all five late phases"
+binary-15,1,22,204,historical,zones,10.706592,11.769799,9.9304,"strict mixing predictor, all five late phases"
+binary-16,1,22,204,historical,zones,10.401924,11.489706,10.45751,"strict mixing predictor, all five late phases"
+binary-17,1,22,204,historical,zones,10.69529,11.675732,9.16704,"strict mixing predictor, all five late phases"
+binary-18,1,22,204,historical,zones,10.677016,11.689526,9.48308,"strict mixing predictor, all five late phases"
+binary-20,1,22,204,historical,zones,10.563853,11.554436,9.3771,"strict mixing predictor, all five late phases"
+binary-21,1,22,204,historical,zones,10.561589,11.532232,9.19031,"strict mixing predictor, all five late phases"
+single-11,1,22,204,historical,zones,11.150885,12.576597,12.78564,"strict mixing predictor, all five late phases"
+single-12,1,22,204,historical,zones,11.498053,12.935855,12.50474,"strict mixing predictor, all five late phases"
+single-14,1,22,204,historical,zones,12.138095,13.617004,12.18403,"strict mixing predictor, all five late phases"
+single-14p64,1,22,204,historical,zones,11.65243,13.119358,12.58903,"strict mixing predictor, all five late phases"
+single-15,1,22,204,historical,zones,12.172104,13.653536,12.17071,"strict mixing predictor, all five late phases"
+single-16,1,22,204,historical,zones,12.251022,13.743315,12.18097,"strict mixing predictor, all five late phases"
+single-17,1,22,204,historical,zones,12.232926,13.731468,12.25007,"strict mixing predictor, all five late phases"
+single-18,1,22,204,historical,zones,12.169239,13.672114,12.34979,"strict mixing predictor, all five late phases"
+single-19,1,22,204,historical,zones,12.218859,13.717729,12.26686,"strict mixing predictor, all five late phases"
+single-20,1,22,204,historical,zones,12.109525,13.601919,12.32413,"strict mixing predictor, all five late phases"
+single-21,1,22,204,historical,zones,11.662488,13.154763,12.79551,"strict mixing predictor, all five late phases"
+single,11,22,204,historical,zones,12.138099,13.629777,12.28922,"strict mixing predictor, all five late phases"
+binary,11,22,204,historical,zones,10.568337,11.581539,9.58715,"strict mixing predictor, all five late phases"
+grid,22,22,204,historical,zones,11.631263,12.9575,11.40235,"strict mixing predictor, all five late phases"
+binary-11,1,22,204,historical,iterations,9.997651,10.679667,6.82176,"strict mixing predictor, all five late phases"
+binary-12,1,22,204,historical,iterations,11.088894,11.464412,3.38643,"strict mixing predictor, all five late phases"
+binary-13,1,22,204,historical,iterations,11.072359,11.480118,3.68268,"strict mixing predictor, all five late phases"
+binary-14,1,22,204,historical,iterations,10.508078,10.889227,3.6272,"strict mixing predictor, all five late phases"
+binary-14p64,1,22,204,historical,iterations,11.214176,11.54876,2.98358,"strict mixing predictor, all five late phases"
+binary-15,1,22,204,historical,iterations,11.487215,11.833993,3.01882,"strict mixing predictor, all five late phases"
+binary-16,1,22,204,historical,iterations,10.97329,11.375681,3.667,"strict mixing predictor, all five late phases"
+binary-17,1,22,204,historical,iterations,11.605643,11.884697,2.40447,"strict mixing predictor, all five late phases"
+binary-18,1,22,204,historical,iterations,11.455793,11.761428,2.66795,"strict mixing predictor, all five late phases"
+binary-20,1,22,204,historical,iterations,11.245541,11.544919,2.66219,"strict mixing predictor, all five late phases"
+binary-21,1,22,204,historical,iterations,11.310966,11.595717,2.51748,"strict mixing predictor, all five late phases"
+single-11,1,22,204,historical,iterations,11.229616,11.790605,4.99562,"strict mixing predictor, all five late phases"
+single-12,1,22,204,historical,iterations,11.582679,12.088296,4.36529,"strict mixing predictor, all five late phases"
+single-14,1,22,204,historical,iterations,12.233176,12.664396,3.525,"strict mixing predictor, all five late phases"
+single-14p64,1,22,204,historical,iterations,11.718157,12.23449,4.40626,"strict mixing predictor, all five late phases"
+single-15,1,22,204,historical,iterations,12.267211,12.693168,3.47232,"strict mixing predictor, all five late phases"
+single-16,1,22,204,historical,iterations,12.348,12.770207,3.41923,"strict mixing predictor, all five late phases"
+single-17,1,22,204,historical,iterations,12.326099,12.7597,3.51775,"strict mixing predictor, all five late phases"
+single-18,1,22,204,historical,iterations,12.257124,12.707902,3.67768,"strict mixing predictor, all five late phases"
+single-19,1,22,204,historical,iterations,12.309508,12.746413,3.54933,"strict mixing predictor, all five late phases"
+single-20,1,22,204,historical,iterations,12.167507,12.618526,3.70675,"strict mixing predictor, all five late phases"
+single-21,1,22,204,historical,iterations,11.718636,12.25382,4.56695,"strict mixing predictor, all five late phases"
+single,11,22,204,historical,iterations,12.22438,12.66904,3.63749,"strict mixing predictor, all five late phases"
+binary,11,22,204,historical,iterations,11.303518,11.624987,2.84397,"strict mixing predictor, all five late phases"
+grid,22,22,204,historical,iterations,11.91851,12.320469,3.37256,"strict mixing predictor, all five late phases"
+binary-11,1,22,204,historical,models,10.413965,11.930806,14.56545,"strict mixing predictor, all five late phases"
+binary-12,1,22,204,historical,models,10.720908,11.835816,10.39938,"strict mixing predictor, all five late phases"
+binary-13,1,22,204,historical,models,10.757556,11.903598,10.65337,"strict mixing predictor, all five late phases"
+binary-14,1,22,204,historical,models,10.639072,11.786544,10.78545,"strict mixing predictor, all five late phases"
+binary-14p64,1,22,204,historical,models,10.813321,11.887986,9.93834,"strict mixing predictor, all five late phases"
+binary-15,1,22,204,historical,models,10.854718,11.931543,9.92034,"strict mixing predictor, all five late phases"
+binary-16,1,22,204,historical,models,10.747151,11.903106,10.75592,"strict mixing predictor, all five late phases"
+binary-17,1,22,204,historical,models,10.900166,11.920968,9.36501,"strict mixing predictor, all five late phases"
+binary-18,1,22,204,historical,models,10.874922,11.918605,9.59715,"strict mixing predictor, all five late phases"
+binary-20,1,22,204,historical,models,10.849012,11.88763,9.57339,"strict mixing predictor, all five late phases"
+binary-21,1,22,204,historical,models,10.852045,11.873315,9.41085,"strict mixing predictor, all five late phases"
+single-11,1,22,204,historical,models,11.579352,13.102579,13.15468,"strict mixing predictor, all five late phases"
+single-12,1,22,204,historical,models,11.83829,13.35238,12.78977,"strict mixing predictor, all five late phases"
+single-14,1,22,204,historical,models,12.24231,13.740514,12.23792,"strict mixing predictor, all five late phases"
+single-14p64,1,22,204,historical,models,11.942835,13.45167,12.63381,"strict mixing predictor, all five late phases"
+single-15,1,22,204,historical,models,12.263635,13.761709,12.21558,"strict mixing predictor, all five late phases"
+single-16,1,22,204,historical,models,12.303569,13.803564,12.19154,"strict mixing predictor, all five late phases"
+single-17,1,22,204,historical,models,12.292074,13.795598,12.23165,"strict mixing predictor, all five late phases"
+single-18,1,22,204,historical,models,12.251785,13.75968,12.30755,"strict mixing predictor, all five late phases"
+single-19,1,22,204,historical,models,12.280067,13.783033,12.23907,"strict mixing predictor, all five late phases"
+single-20,1,22,204,historical,models,12.227158,13.730928,12.29861,"strict mixing predictor, all five late phases"
+single-21,1,22,204,historical,models,11.941626,13.472313,12.81808,"strict mixing predictor, all five late phases"
+single,11,22,204,historical,models,12.241319,13.74533,12.28635,"strict mixing predictor, all five late phases"
+binary,11,22,204,historical,models,10.839283,11.895623,9.74548,"strict mixing predictor, all five late phases"
+grid,22,22,204,historical,models,11.811731,13.169538,11.49541,"strict mixing predictor, all five late phases"
+binary-11,1,22,204,1000,zones,9.724168,11.10234,14.17265,"strict mixing predictor, all five late phases"
+binary-12,1,22,204,1000,zones,9.899124,11.338803,14.5435,"strict mixing predictor, all five late phases"
+binary-13,1,22,204,1000,zones,9.780845,11.14054,13.90161,"strict mixing predictor, all five late phases"
+binary-14,1,22,204,1000,zones,8.852002,9.904085,11.88525,"strict mixing predictor, all five late phases"
+binary-14p64,1,22,204,1000,zones,9.279418,10.45493,12.66795,"strict mixing predictor, all five late phases"
+binary-15,1,22,204,1000,zones,9.934305,11.367478,14.4265,"strict mixing predictor, all five late phases"
+binary-16,1,22,204,1000,zones,9.609621,10.910924,13.54167,"strict mixing predictor, all five late phases"
+binary-17,1,22,204,1000,zones,7.348386,8.010065,9.00441,"strict mixing predictor, all five late phases"
+binary-18,1,22,204,1000,zones,8.917052,9.981714,11.93962,"strict mixing predictor, all five late phases"
+binary-20,1,22,204,1000,zones,8.221221,9.103124,10.72715,"strict mixing predictor, all five late phases"
+binary-21,1,22,204,1000,zones,7.558731,8.260994,9.29075,"strict mixing predictor, all five late phases"
+single-11,1,22,204,1000,zones,10.401824,12.02302,15.58569,"strict mixing predictor, all five late phases"
+single-12,1,22,204,1000,zones,10.397981,12.000941,15.41607,"strict mixing predictor, all five late phases"
+single-14,1,22,204,1000,zones,10.337998,11.887847,14.99177,"strict mixing predictor, all five late phases"
+single-14p64,1,22,204,1000,zones,10.307592,11.850102,14.96479,"strict mixing predictor, all five late phases"
+single-15,1,22,204,1000,zones,10.303808,11.847069,14.97758,"strict mixing predictor, all five late phases"
+single-16,1,22,204,1000,zones,10.337091,11.909235,15.20877,"strict mixing predictor, all five late phases"
+single-17,1,22,204,1000,zones,10.352651,11.934938,15.28388,"strict mixing predictor, all five late phases"
+single-18,1,22,204,1000,zones,10.396223,12.017461,15.59449,"strict mixing predictor, all five late phases"
+single-19,1,22,204,1000,zones,10.378043,11.97356,15.37397,"strict mixing predictor, all five late phases"
+single-20,1,22,204,1000,zones,10.203533,11.727942,14.94001,"strict mixing predictor, all five late phases"
+single-21,1,22,204,1000,zones,10.380043,11.985401,15.46581,"strict mixing predictor, all five late phases"
+single,11,22,204,1000,zones,10.342503,11.922279,15.2746,"strict mixing predictor, all five late phases"
+binary,11,22,204,1000,zones,8.834146,9.892417,11.97932,"strict mixing predictor, all five late phases"
+grid,22,22,204,1000,zones,9.618135,10.932763,13.66822,"strict mixing predictor, all five late phases"
+binary-11,1,22,204,1000,iterations,9.859248,10.651683,8.03748,"strict mixing predictor, all five late phases"
+binary-12,1,22,204,1000,iterations,10.018651,10.810438,7.90313,"strict mixing predictor, all five late phases"
+binary-13,1,22,204,1000,iterations,9.83902,10.567635,7.40536,"strict mixing predictor, all five late phases"
+binary-14,1,22,204,1000,iterations,8.861565,9.412217,6.21394,"strict mixing predictor, all five late phases"
+binary-14p64,1,22,204,1000,iterations,9.050299,9.620414,6.29941,"strict mixing predictor, all five late phases"
+binary-15,1,22,204,1000,iterations,10.024127,10.789404,7.63435,"strict mixing predictor, all five late phases"
+binary-16,1,22,204,1000,iterations,9.625114,10.301916,7.03163,"strict mixing predictor, all five late phases"
+binary-17,1,22,204,1000,iterations,7.365276,7.715698,4.75776,"strict mixing predictor, all five late phases"
+binary-18,1,22,204,1000,iterations,8.583693,9.086043,5.85238,"strict mixing predictor, all five late phases"
+binary-20,1,22,204,1000,iterations,7.618174,8.008483,5.12339,"strict mixing predictor, all five late phases"
+binary-21,1,22,204,1000,iterations,7.110358,7.431649,4.51863,"strict mixing predictor, all five late phases"
+single-11,1,22,204,1000,iterations,10.453914,11.337659,8.45372,"strict mixing predictor, all five late phases"
+single-12,1,22,204,1000,iterations,10.442926,11.295785,8.16686,"strict mixing predictor, all five late phases"
+single-14,1,22,204,1000,iterations,10.380133,11.197271,7.87213,"strict mixing predictor, all five late phases"
+single-14p64,1,22,204,1000,iterations,10.35243,11.177682,7.97158,"strict mixing predictor, all five late phases"
+single-15,1,22,204,1000,iterations,10.316755,11.12001,7.78593,"strict mixing predictor, all five late phases"
+single-16,1,22,204,1000,iterations,10.367708,11.201118,8.03852,"strict mixing predictor, all five late phases"
+single-17,1,22,204,1000,iterations,10.401909,11.254869,8.20003,"strict mixing predictor, all five late phases"
+single-18,1,22,204,1000,iterations,10.445877,11.330163,8.46541,"strict mixing predictor, all five late phases"
+single-19,1,22,204,1000,iterations,10.423369,11.287781,8.29302,"strict mixing predictor, all five late phases"
+single-20,1,22,204,1000,iterations,10.056313,10.847045,7.86304,"strict mixing predictor, all five late phases"
+single-21,1,22,204,1000,iterations,10.387971,11.247619,8.27542,"strict mixing predictor, all five late phases"
+single,11,22,204,1000,iterations,10.354583,11.198885,8.1539,"strict mixing predictor, all five late phases"
+binary,11,22,204,1000,iterations,8.63261,9.163801,6.15331,"strict mixing predictor, all five late phases"
+grid,22,22,204,1000,iterations,9.512414,10.194086,7.16613,"strict mixing predictor, all five late phases"
+binary-11,1,22,204,1000,models,10.440308,12.125456,16.14079,"strict mixing predictor, all five late phases"
+binary-12,1,22,204,1000,models,10.662053,12.426931,16.55289,"strict mixing predictor, all five late phases"
+binary-13,1,22,204,1000,models,10.55789,12.213848,15.68455,"strict mixing predictor, all five late phases"
+binary-14,1,22,204,1000,models,10.315378,11.873799,15.10774,"strict mixing predictor, all five late phases"
+binary-14p64,1,22,204,1000,models,10.429276,12.002161,15.08144,"strict mixing predictor, all five late phases"
+binary-15,1,22,204,1000,models,10.627894,12.326034,15.97814,"strict mixing predictor, all five late phases"
+binary-16,1,22,204,1000,models,10.537923,12.190714,15.68422,"strict mixing predictor, all five late phases"
+binary-17,1,22,204,1000,models,9.938361,11.374372,14.44917,"strict mixing predictor, all five late phases"
+binary-18,1,22,204,1000,models,10.335459,11.869298,14.84055,"strict mixing predictor, all five late phases"
+binary-20,1,22,204,1000,models,9.941247,11.36035,14.2749,"strict mixing predictor, all five late phases"
+binary-21,1,22,204,1000,models,9.543947,10.801146,13.17274,"strict mixing predictor, all five late phases"
+single-11,1,22,204,1000,models,10.901804,12.728941,16.75995,"strict mixing predictor, all five late phases"
+single-12,1,22,204,1000,models,10.947948,12.772366,16.66447,"strict mixing predictor, all five late phases"
+single-14,1,22,204,1000,models,10.974388,12.751027,16.18896,"strict mixing predictor, all five late phases"
+single-14p64,1,22,204,1000,models,10.74603,12.432005,15.68928,"strict mixing predictor, all five late phases"
+single-15,1,22,204,1000,models,10.981726,12.763273,16.22283,"strict mixing predictor, all five late phases"
+single-16,1,22,204,1000,models,10.916619,12.688214,16.22842,"strict mixing predictor, all five late phases"
+single-17,1,22,204,1000,models,10.770151,12.493209,15.99846,"strict mixing predictor, all five late phases"
+single-18,1,22,204,1000,models,10.698413,12.430513,16.19025,"strict mixing predictor, all five late phases"
+single-19,1,22,204,1000,models,10.675102,12.369852,15.87573,"strict mixing predictor, all five late phases"
+single-20,1,22,204,1000,models,10.617004,12.279335,15.65725,"strict mixing predictor, all five late phases"
+single-21,1,22,204,1000,models,10.784023,12.542067,16.3023,"strict mixing predictor, all five late phases"
+single,11,22,204,1000,models,10.782022,12.518291,16.10337,"strict mixing predictor, all five late phases"
+binary,11,22,204,1000,models,10.249051,11.792325,15.05773,"strict mixing predictor, all five late phases"
+grid,22,22,204,1000,models,10.534906,12.180059,15.61621,"strict mixing predictor, all five late phases"
+binary-11,1,22,204,200,zones,9.686908,11.099796,14.58554,"strict mixing predictor, all five late phases"
+binary-12,1,22,204,200,zones,9.799205,11.300046,15.31595,"strict mixing predictor, all five late phases"
+binary-13,1,22,204,200,zones,9.647132,11.054499,14.58845,"strict mixing predictor, all five late phases"
+binary-14,1,22,204,200,zones,8.616485,9.671935,12.24919,"strict mixing predictor, all five late phases"
+binary-14p64,1,22,204,200,zones,9.05728,10.251811,13.18863,"strict mixing predictor, all five late phases"
+binary-15,1,22,204,200,zones,9.818806,11.304463,15.13073,"strict mixing predictor, all five late phases"
+binary-16,1,22,204,200,zones,9.451206,10.791302,14.1791,"strict mixing predictor, all five late phases"
+binary-17,1,22,204,200,zones,7.019138,7.650049,8.98844,"strict mixing predictor, all five late phases"
+binary-18,1,22,204,200,zones,8.656911,9.722759,12.31211,"strict mixing predictor, all five late phases"
+binary-20,1,22,204,200,zones,8.04269,8.913827,10.83141,"strict mixing predictor, all five late phases"
+binary-21,1,22,204,200,zones,7.362287,8.046782,9.29731,"strict mixing predictor, all five late phases"
+single-11,1,22,204,200,zones,10.246225,11.904562,16.18486,"strict mixing predictor, all five late phases"
+single-12,1,22,204,200,zones,10.18625,11.815418,15.9938,"strict mixing predictor, all five late phases"
+single-14,1,22,204,200,zones,10.053397,11.606506,15.4486,"strict mixing predictor, all five late phases"
+single-14p64,1,22,204,200,zones,10.135503,11.683808,15.27605,"strict mixing predictor, all five late phases"
+single-15,1,22,204,200,zones,10.015562,11.560281,15.42319,"strict mixing predictor, all five late phases"
+single-16,1,22,204,200,zones,10.105838,11.680904,15.5857,"strict mixing predictor, all five late phases"
+single-17,1,22,204,200,zones,10.198329,11.783167,15.54017,"strict mixing predictor, all five late phases"
+single-18,1,22,204,200,zones,10.297984,11.922981,15.77976,"strict mixing predictor, all five late phases"
+single-19,1,22,204,200,zones,10.268494,11.866714,15.56431,"strict mixing predictor, all five late phases"
+single-20,1,22,204,200,zones,10.082869,11.606362,15.10972,"strict mixing predictor, all five late phases"
+single-21,1,22,204,200,zones,10.239962,11.85431,15.76518,"strict mixing predictor, all five late phases"
+single,11,22,204,200,zones,10.183718,11.770497,15.58153,"strict mixing predictor, all five late phases"
+binary,11,22,204,200,zones,8.637156,9.697442,12.27587,"strict mixing predictor, all five late phases"
+grid,22,22,204,200,zones,9.446215,10.766912,13.98123,"strict mixing predictor, all five late phases"
+binary-11,1,22,204,200,iterations,9.808703,10.641303,8.48838,"strict mixing predictor, all five late phases"
+binary-12,1,22,204,200,iterations,9.836083,10.693132,8.71332,"strict mixing predictor, all five late phases"
+binary-13,1,22,204,200,iterations,9.606598,10.388291,8.13704,"strict mixing predictor, all five late phases"
+binary-14,1,22,204,200,iterations,8.539791,9.114913,6.73461,"strict mixing predictor, all five late phases"
+binary-14p64,1,22,204,200,iterations,8.693827,9.290765,6.86623,"strict mixing predictor, all five late phases"
+binary-15,1,22,204,200,iterations,9.806554,10.626017,8.35628,"strict mixing predictor, all five late phases"
+binary-16,1,22,204,200,iterations,9.360593,10.083005,7.71759,"strict mixing predictor, all five late phases"
+binary-17,1,22,204,200,iterations,6.948402,7.295472,4.99496,"strict mixing predictor, all five late phases"
+binary-18,1,22,204,200,iterations,8.191661,8.707935,6.30243,"strict mixing predictor, all five late phases"
+binary-20,1,22,204,200,iterations,7.376948,7.767281,5.29125,"strict mixing predictor, all five late phases"
+binary-21,1,22,204,200,iterations,6.868882,7.187327,4.63605,"strict mixing predictor, all five late phases"
+single-11,1,22,204,200,iterations,10.297196,11.242501,9.18022,"strict mixing predictor, all five late phases"
+single-12,1,22,204,200,iterations,10.229167,11.140677,8.91089,"strict mixing predictor, all five late phases"
+single-14,1,22,204,200,iterations,10.098714,10.963615,8.56447,"strict mixing predictor, all five late phases"
+single-14p64,1,22,204,200,iterations,10.187297,11.044989,8.41923,"strict mixing predictor, all five late phases"
+single-15,1,22,204,200,iterations,10.026755,10.874837,8.45819,"strict mixing predictor, all five late phases"
+single-16,1,22,204,200,iterations,10.138765,11.010629,8.59931,"strict mixing predictor, all five late phases"
+single-17,1,22,204,200,iterations,10.253684,11.133281,8.57835,"strict mixing predictor, all five late phases"
+single-18,1,22,204,200,iterations,10.35192,11.255214,8.72586,"strict mixing predictor, all five late phases"
+single-19,1,22,204,200,iterations,10.31923,11.203342,8.56762,"strict mixing predictor, all five late phases"
+single-20,1,22,204,200,iterations,9.935137,10.741049,8.11174,"strict mixing predictor, all five late phases"
+single-21,1,22,204,200,iterations,10.24961,11.138884,8.67617,"strict mixing predictor, all five late phases"
+single,11,22,204,200,iterations,10.198648,11.073718,8.58025,"strict mixing predictor, all five late phases"
+binary,11,22,204,200,iterations,8.350508,8.896764,6.54159,"strict mixing predictor, all five late phases"
+grid,22,22,204,200,iterations,9.300464,10.005422,7.57982,"strict mixing predictor, all five late phases"
+binary-11,1,22,204,200,models,10.450176,12.199754,16.74209,"strict mixing predictor, all five late phases"
+binary-12,1,22,204,200,models,10.650093,12.555201,17.88818,"strict mixing predictor, all five late phases"
+binary-13,1,22,204,200,models,10.509858,12.292739,16.96389,"strict mixing predictor, all five late phases"
+binary-14,1,22,204,200,models,10.230158,11.897915,16.30236,"strict mixing predictor, all five late phases"
+binary-14p64,1,22,204,200,models,10.334655,12.031951,16.42334,"strict mixing predictor, all five late phases"
+binary-15,1,22,204,200,models,10.581597,12.411957,17.29758,"strict mixing predictor, all five late phases"
+binary-16,1,22,204,200,models,10.485794,12.266398,16.98111,"strict mixing predictor, all five late phases"
+binary-17,1,22,204,200,models,9.755934,11.264913,15.46729,"strict mixing predictor, all five late phases"
+binary-18,1,22,204,200,models,10.209842,11.857132,16.13433,"strict mixing predictor, all five late phases"
+binary-20,1,22,204,200,models,9.823717,11.288756,14.91329,"strict mixing predictor, all five late phases"
+binary-21,1,22,204,200,models,9.380401,10.66189,13.66135,"strict mixing predictor, all five late phases"
+single-11,1,22,204,200,models,10.72937,12.630019,17.71445,"strict mixing predictor, all five late phases"
+single-12,1,22,204,200,models,10.731825,12.625511,17.64552,"strict mixing predictor, all five late phases"
+single-14,1,22,204,200,models,10.676128,12.508059,17.15913,"strict mixing predictor, all five late phases"
+single-14p64,1,22,204,200,models,10.529666,12.241731,16.25944,"strict mixing predictor, all five late phases"
+single-15,1,22,204,200,models,10.6772,12.515516,17.21721,"strict mixing predictor, all five late phases"
+single-16,1,22,204,200,models,10.649021,12.463717,17.04097,"strict mixing predictor, all five late phases"
+single-17,1,22,204,200,models,10.567106,12.312813,16.5202,"strict mixing predictor, all five late phases"
+single-18,1,22,204,200,models,10.563721,12.310918,16.5396,"strict mixing predictor, all five late phases"
+single-19,1,22,204,200,models,10.523055,12.23121,16.2325,"strict mixing predictor, all five late phases"
+single-20,1,22,204,200,models,10.450851,12.124586,16.0153,"strict mixing predictor, all five late phases"
+single-21,1,22,204,200,models,10.608642,12.396096,16.84904,"strict mixing predictor, all five late phases"
+single,11,22,204,200,models,10.584197,12.349475,16.67843,"strict mixing predictor, all five late phases"
+binary,11,22,204,200,models,10.157593,11.786832,16.03962,"strict mixing predictor, all five late phases"
+grid,22,22,204,200,models,10.38847,12.090567,16.38448,"strict mixing predictor, all five late phases"
+binary-11,1,22,128,historical,zones,6.745599,6.695905,-0.73669,"retime early phase with actual split guard, two orders averaged"
+binary-12,1,22,128,historical,zones,9.064894,9.047428,-0.19268,"retime early phase with actual split guard, two orders averaged"
+binary-13,1,22,128,historical,zones,8.946055,8.92039,-0.28689,"retime early phase with actual split guard, two orders averaged"
+binary-14,1,22,128,historical,zones,8.166572,8.11091,-0.68158,"retime early phase with actual split guard, two orders averaged"
+binary-14p64,1,22,128,historical,zones,9.332915,9.306656,-0.28136,"retime early phase with actual split guard, two orders averaged"
+binary-15,1,22,128,historical,zones,9.626779,9.61392,-0.13358,"retime early phase with actual split guard, two orders averaged"
+binary-16,1,22,128,historical,zones,8.802568,8.770509,-0.3642,"retime early phase with actual split guard, two orders averaged"
+binary-17,1,22,128,historical,zones,9.843942,9.819821,-0.24503,"retime early phase with actual split guard, two orders averaged"
+binary-18,1,22,128,historical,zones,9.702962,9.681063,-0.22569,"retime early phase with actual split guard, two orders averaged"
+binary-20,1,22,128,historical,zones,9.489593,9.456875,-0.34478,"retime early phase with actual split guard, two orders averaged"
+binary-21,1,22,128,historical,zones,9.544314,9.50987,-0.36089,"retime early phase with actual split guard, two orders averaged"
+single-11,1,22,128,historical,zones,9.041095,9.024448,-0.18413,"retime early phase with actual split guard, two orders averaged"
+single-12,1,22,128,historical,zones,9.654718,9.640925,-0.14286,"retime early phase with actual split guard, two orders averaged"
+single-14,1,22,128,historical,zones,10.738737,10.734418,-0.04022,"retime early phase with actual split guard, two orders averaged"
+single-14p64,1,22,128,historical,zones,9.856301,9.844918,-0.11549,"retime early phase with actual split guard, two orders averaged"
+single-15,1,22,128,historical,zones,10.795209,10.791345,-0.03579,"retime early phase with actual split guard, two orders averaged"
+single-16,1,22,128,historical,zones,10.919053,10.916918,-0.01955,"retime early phase with actual split guard, two orders averaged"
+single-17,1,22,128,historical,zones,10.873661,10.87145,-0.02033,"retime early phase with actual split guard, two orders averaged"
+single-18,1,22,128,historical,zones,10.752338,10.74989,-0.02277,"retime early phase with actual split guard, two orders averaged"
+single-19,1,22,128,historical,zones,10.85011,10.848375,-0.01599,"retime early phase with actual split guard, two orders averaged"
+single-20,1,22,128,historical,zones,10.653595,10.648809,-0.04492,"retime early phase with actual split guard, two orders averaged"
+single-21,1,22,128,historical,zones,9.830027,9.819459,-0.10751,"retime early phase with actual split guard, two orders averaged"
+single,11,22,128,historical,zones,10.714481,10.710754,-0.03478,"retime early phase with actual split guard, two orders averaged"
+binary,11,22,128,historical,zones,9.434573,9.405811,-0.30486,"retime early phase with actual split guard, two orders averaged"
+grid,22,22,128,historical,zones,10.298091,10.285444,-0.12281,"retime early phase with actual split guard, two orders averaged"
+binary-11,1,22,128,historical,iterations,7.197162,7.151402,-0.63581,"retime early phase with actual split guard, two orders averaged"
+binary-12,1,22,128,historical,iterations,10.744139,10.723908,-0.1883,"retime early phase with actual split guard, two orders averaged"
+binary-13,1,22,128,historical,iterations,10.591948,10.558409,-0.31665,"retime early phase with actual split guard, two orders averaged"
+binary-14,1,22,128,historical,iterations,9.450063,9.380763,-0.73333,"retime early phase with actual split guard, two orders averaged"
+binary-14p64,1,22,128,historical,iterations,11.221702,11.179066,-0.37994,"retime early phase with actual split guard, two orders averaged"
+binary-15,1,22,128,historical,iterations,11.835653,11.818551,-0.1445,"retime early phase with actual split guard, two orders averaged"
+binary-16,1,22,128,historical,iterations,10.377766,10.335507,-0.40721,"retime early phase with actual split guard, two orders averaged"
+binary-17,1,22,128,historical,iterations,12.419089,12.386155,-0.26519,"retime early phase with actual split guard, two orders averaged"
+binary-18,1,22,128,historical,iterations,11.934827,11.897119,-0.31595,"retime early phase with actual split guard, two orders averaged"
+binary-20,1,22,128,historical,iterations,11.456849,11.397695,-0.51632,"retime early phase with actual split guard, two orders averaged"
+binary-21,1,22,128,historical,iterations,11.670402,11.612523,-0.49595,"retime early phase with actual split guard, two orders averaged"
+single-11,1,22,128,historical,iterations,10.12974,10.112885,-0.16639,"retime early phase with actual split guard, two orders averaged"
+single-12,1,22,128,historical,iterations,11.096754,11.081593,-0.13663,"retime early phase with actual split guard, two orders averaged"
+single-14,1,22,128,historical,iterations,12.88494,12.87954,-0.04191,"retime early phase with actual split guard, two orders averaged"
+single-14p64,1,22,128,historical,iterations,11.366801,11.352966,-0.12171,"retime early phase with actual split guard, two orders averaged"
+single-15,1,22,128,historical,iterations,12.983565,12.978516,-0.03889,"retime early phase with actual split guard, two orders averaged"
+single-16,1,22,128,historical,iterations,13.19699,13.194243,-0.02082,"retime early phase with actual split guard, two orders averaged"
+single-17,1,22,128,historical,iterations,13.106499,13.103663,-0.02164,"retime early phase with actual split guard, two orders averaged"
+single-18,1,22,128,historical,iterations,12.881435,12.878355,-0.02391,"retime early phase with actual split guard, two orders averaged"
+single-19,1,22,128,historical,iterations,13.055034,13.052707,-0.01782,"retime early phase with actual split guard, two orders averaged"
+single-20,1,22,128,historical,iterations,12.655647,12.646197,-0.07467,"retime early phase with actual split guard, two orders averaged"
+single-21,1,22,128,historical,iterations,11.308113,11.29463,-0.11923,"retime early phase with actual split guard, two orders averaged"
+single,11,22,128,historical,iterations,12.819534,12.814397,-0.04007,"retime early phase with actual split guard, two orders averaged"
+binary,11,22,128,historical,iterations,11.499566,11.455364,-0.38438,"retime early phase with actual split guard, two orders averaged"
+grid,22,22,128,historical,iterations,12.369357,12.349842,-0.15777,"retime early phase with actual split guard, two orders averaged"
+binary-11,1,22,128,historical,models,7.437976,7.422986,-0.20153,"retime early phase with actual split guard, two orders averaged"
+binary-12,1,22,128,historical,models,9.517558,9.513643,-0.04113,"retime early phase with actual split guard, two orders averaged"
+binary-13,1,22,128,historical,models,9.506693,9.500908,-0.06085,"retime early phase with actual split guard, two orders averaged"
+binary-14,1,22,128,historical,models,9.205682,9.19208,-0.14776,"retime early phase with actual split guard, two orders averaged"
+binary-14p64,1,22,128,historical,models,9.860636,9.855197,-0.05516,"retime early phase with actual split guard, two orders averaged"
+binary-15,1,22,128,historical,models,9.960271,9.957705,-0.02576,"retime early phase with actual split guard, two orders averaged"
+binary-16,1,22,128,historical,models,9.451711,9.444608,-0.07515,"retime early phase with actual split guard, two orders averaged"
+binary-17,1,22,128,historical,models,10.237882,10.233921,-0.03869,"retime early phase with actual split guard, two orders averaged"
+binary-18,1,22,128,historical,models,10.106767,10.102617,-0.04106,"retime early phase with actual split guard, two orders averaged"
+binary-20,1,22,128,historical,models,10.053035,10.046235,-0.06764,"retime early phase with actual split guard, two orders averaged"
+binary-21,1,22,128,historical,models,10.111505,10.104036,-0.07387,"retime early phase with actual split guard, two orders averaged"
+single-11,1,22,128,historical,models,9.681503,9.677524,-0.0411,"retime early phase with actual split guard, two orders averaged"
+single-12,1,22,128,historical,models,10.164626,10.161756,-0.02824,"retime early phase with actual split guard, two orders averaged"
+single-14,1,22,128,historical,models,10.902391,10.901671,-0.0066,"retime early phase with actual split guard, two orders averaged"
+single-14p64,1,22,128,historical,models,10.341216,10.339112,-0.02035,"retime early phase with actual split guard, two orders averaged"
+single-15,1,22,128,historical,models,10.939666,10.939033,-0.00579,"retime early phase with actual split guard, two orders averaged"
+single-16,1,22,128,historical,models,11.005141,11.004807,-0.00303,"retime early phase with actual split guard, two orders averaged"
+single-17,1,22,128,historical,models,10.977344,10.977,-0.00313,"retime early phase with actual split guard, two orders averaged"
+single-18,1,22,128,historical,models,10.898491,10.898116,-0.00344,"retime early phase with actual split guard, two orders averaged"
+single-19,1,22,128,historical,models,10.95701,10.956741,-0.00246,"retime early phase with actual split guard, two orders averaged"
+single-20,1,22,128,historical,models,10.859306,10.858426,-0.0081,"retime early phase with actual split guard, two orders averaged"
+single-21,1,22,128,historical,models,10.301984,10.299942,-0.01982,"retime early phase with actual split guard, two orders averaged"
+single,11,22,128,historical,models,10.887841,10.887228,-0.00563,"retime early phase with actual split guard, two orders averaged"
+binary,11,22,128,historical,models,9.978946,9.973121,-0.05837,"retime early phase with actual split guard, two orders averaged"
+grid,22,22,128,historical,models,10.612272,10.609977,-0.02163,"retime early phase with actual split guard, two orders averaged"
+binary-11,1,22,128,1000,zones,6.1927,6.13522,-0.92819,"retime early phase with actual split guard, two orders averaged"
+binary-12,1,22,128,1000,zones,6.510813,6.451485,-0.91122,"retime early phase with actual split guard, two orders averaged"
+binary-13,1,22,128,1000,zones,6.446759,6.384121,-0.97162,"retime early phase with actual split guard, two orders averaged"
+binary-14,1,22,128,1000,zones,5.568862,5.472459,-1.73111,"retime early phase with actual split guard, two orders averaged"
+binary-14p64,1,22,128,1000,zones,5.991869,5.906987,-1.41662,"retime early phase with actual split guard, two orders averaged"
+binary-15,1,22,128,1000,zones,6.575274,6.51858,-0.86223,"retime early phase with actual split guard, two orders averaged"
+binary-16,1,22,128,1000,zones,6.273307,6.201985,-1.13691,"retime early phase with actual split guard, two orders averaged"
+binary-17,1,22,128,1000,zones,4.469493,4.349,-2.6959,"retime early phase with actual split guard, two orders averaged"
+binary-18,1,22,128,1000,zones,5.655454,5.558865,-1.70789,"retime early phase with actual split guard, two orders averaged"
+binary-20,1,22,128,1000,zones,4.966143,4.8596,-2.14539,"retime early phase with actual split guard, two orders averaged"
+binary-21,1,22,128,1000,zones,4.521554,4.407356,-2.52564,"retime early phase with actual split guard, two orders averaged"
+single-11,1,22,128,1000,zones,6.995791,6.960809,-0.50004,"retime early phase with actual split guard, two orders averaged"
+single-12,1,22,128,1000,zones,7.021818,6.982478,-0.56025,"retime early phase with actual split guard, two orders averaged"
+single-14,1,22,128,1000,zones,6.989857,6.944375,-0.65069,"retime early phase with actual split guard, two orders averaged"
+single-14p64,1,22,128,1000,zones,6.89579,6.863216,-0.47238,"retime early phase with actual split guard, two orders averaged"
+single-15,1,22,128,1000,zones,6.939863,6.891448,-0.69764,"retime early phase with actual split guard, two orders averaged"
+single-16,1,22,128,1000,zones,6.926673,6.885188,-0.59892,"retime early phase with actual split guard, two orders averaged"
+single-17,1,22,128,1000,zones,6.896358,6.866476,-0.4333,"retime early phase with actual split guard, two orders averaged"
+single-18,1,22,128,1000,zones,6.886424,6.864958,-0.31171,"retime early phase with actual split guard, two orders averaged"
+single-19,1,22,128,1000,zones,6.895986,6.874495,-0.31165,"retime early phase with actual split guard, two orders averaged"
+single-20,1,22,128,1000,zones,6.696577,6.662799,-0.50441,"retime early phase with actual split guard, two orders averaged"
+single-21,1,22,128,1000,zones,6.916502,6.887737,-0.41589,"retime early phase with actual split guard, two orders averaged"
+single,11,22,128,1000,zones,6.895124,6.863011,-0.46573,"retime early phase with actual split guard, two orders averaged"
+binary,11,22,128,1000,zones,5.498504,5.402534,-1.74538,"retime early phase with actual split guard, two orders averaged"
+grid,22,22,128,1000,zones,6.158499,6.087997,-1.14479,"retime early phase with actual split guard, two orders averaged"
+binary-11,1,22,128,1000,iterations,6.552545,6.501184,-0.78383,"retime early phase with actual split guard, two orders averaged"
+binary-12,1,22,128,1000,iterations,6.954035,6.896352,-0.82949,"retime early phase with actual split guard, two orders averaged"
+binary-13,1,22,128,1000,iterations,6.8143,6.747922,-0.9741,"retime early phase with actual split guard, two orders averaged"
+binary-14,1,22,128,1000,iterations,5.867519,5.766107,-1.72836,"retime early phase with actual split guard, two orders averaged"
+binary-14p64,1,22,128,1000,iterations,6.089147,5.990047,-1.62749,"retime early phase with actual split guard, two orders averaged"
+binary-15,1,22,128,1000,iterations,6.99642,6.937631,-0.84027,"retime early phase with actual split guard, two orders averaged"
+binary-16,1,22,128,1000,iterations,6.607284,6.53053,-1.16166,"retime early phase with actual split guard, two orders averaged"
+binary-17,1,22,128,1000,iterations,4.734647,4.608487,-2.66461,"retime early phase with actual split guard, two orders averaged"
+binary-18,1,22,128,1000,iterations,5.672553,5.561491,-1.95788,"retime early phase with actual split guard, two orders averaged"
+binary-20,1,22,128,1000,iterations,4.781377,4.663329,-2.46891,"retime early phase with actual split guard, two orders averaged"
+binary-21,1,22,128,1000,iterations,4.454273,4.332835,-2.72633,"retime early phase with actual split guard, two orders averaged"
+single-11,1,22,128,1000,iterations,7.383844,7.353203,-0.41497,"retime early phase with actual split guard, two orders averaged"
+single-12,1,22,128,1000,iterations,7.440146,7.404175,-0.48347,"retime early phase with actual split guard, two orders averaged"
+single-14,1,22,128,1000,iterations,7.427557,7.384223,-0.58342,"retime early phase with actual split guard, two orders averaged"
+single-14p64,1,22,128,1000,iterations,7.241188,7.210044,-0.4301,"retime early phase with actual split guard, two orders averaged"
+single-15,1,22,128,1000,iterations,7.349163,7.301335,-0.6508,"retime early phase with actual split guard, two orders averaged"
+single-16,1,22,128,1000,iterations,7.318351,7.278879,-0.53936,"retime early phase with actual split guard, two orders averaged"
+single-17,1,22,128,1000,iterations,7.24304,7.215507,-0.38013,"retime early phase with actual split guard, two orders averaged"
+single-18,1,22,128,1000,iterations,7.195221,7.175929,-0.26812,"retime early phase with actual split guard, two orders averaged"
+single-19,1,22,128,1000,iterations,7.2003,7.180074,-0.2809,"retime early phase with actual split guard, two orders averaged"
+single-20,1,22,128,1000,iterations,6.784032,6.739541,-0.65582,"retime early phase with actual split guard, two orders averaged"
+single-21,1,22,128,1000,iterations,7.213149,7.184362,-0.39909,"retime early phase with actual split guard, two orders averaged"
+single,11,22,128,1000,iterations,7.20471,7.172694,-0.44438,"retime early phase with actual split guard, two orders averaged"
+binary,11,22,128,1000,iterations,5.605598,5.500461,-1.87557,"retime early phase with actual split guard, two orders averaged"
+grid,22,22,128,1000,iterations,6.344763,6.267409,-1.21918,"retime early phase with actual split guard, two orders averaged"
+binary-11,1,22,128,1000,models,6.957736,6.939615,-0.26044,"retime early phase with actual split guard, two orders averaged"
+binary-12,1,22,128,1000,models,7.421113,7.403164,-0.24186,"retime early phase with actual split guard, two orders averaged"
+binary-13,1,22,128,1000,models,7.417589,7.397997,-0.26413,"retime early phase with actual split guard, two orders averaged"
+binary-14,1,22,128,1000,models,7.125076,7.087741,-0.52399,"retime early phase with actual split guard, two orders averaged"
+binary-14p64,1,22,128,1000,models,7.352992,7.322581,-0.41359,"retime early phase with actual split guard, two orders averaged"
+binary-15,1,22,128,1000,models,7.488934,7.471547,-0.23217,"retime early phase with actual split guard, two orders averaged"
+binary-16,1,22,128,1000,models,7.38879,7.366336,-0.30389,"retime early phase with actual split guard, two orders averaged"
+binary-17,1,22,128,1000,models,6.686775,6.620667,-0.98864,"retime early phase with actual split guard, two orders averaged"
+binary-18,1,22,128,1000,models,7.250773,7.21234,-0.53005,"retime early phase with actual split guard, two orders averaged"
+binary-20,1,22,128,1000,models,6.596342,6.542613,-0.81453,"retime early phase with actual split guard, two orders averaged"
+binary-21,1,22,128,1000,models,6.211574,6.140608,-1.14248,"retime early phase with actual split guard, two orders averaged"
+single-11,1,22,128,1000,models,7.646687,7.636324,-0.13552,"retime early phase with actual split guard, two orders averaged"
+single-12,1,22,128,1000,models,7.742971,7.732188,-0.13926,"retime early phase with actual split guard, two orders averaged"
+single-14,1,22,128,1000,models,7.871599,7.859222,-0.15724,"retime early phase with actual split guard, two orders averaged"
+single-14p64,1,22,128,1000,models,7.526117,7.517383,-0.11605,"retime early phase with actual split guard, two orders averaged"
+single-15,1,22,128,1000,models,7.879644,7.866114,-0.17171,"retime early phase with actual split guard, two orders averaged"
+single-16,1,22,128,1000,models,7.747521,7.736164,-0.14659,"retime early phase with actual split guard, two orders averaged"
+single-17,1,22,128,1000,models,7.5006,7.492566,-0.10711,"retime early phase with actual split guard, two orders averaged"
+single-18,1,22,128,1000,models,7.312848,7.307485,-0.07334,"retime early phase with actual split guard, two orders averaged"
+single-19,1,22,128,1000,models,7.331333,7.325808,-0.07536,"retime early phase with actual split guard, two orders averaged"
+single-20,1,22,128,1000,models,7.274862,7.264057,-0.14853,"retime early phase with actual split guard, two orders averaged"
+single-21,1,22,128,1000,models,7.472568,7.464687,-0.10547,"retime early phase with actual split guard, two orders averaged"
+single,11,22,128,1000,models,7.510187,7.501366,-0.11745,"retime early phase with actual split guard, two orders averaged"
+binary,11,22,128,1000,models,6.989375,6.949152,-0.57549,"retime early phase with actual split guard, two orders averaged"
+grid,22,22,128,1000,models,7.261058,7.236582,-0.33709,"retime early phase with actual split guard, two orders averaged"
+binary-11,1,22,128,200,zones,5.987417,5.927596,-0.99911,"retime early phase with actual split guard, two orders averaged"
+binary-12,1,22,128,200,zones,6.084131,6.021448,-1.03027,"retime early phase with actual split guard, two orders averaged"
+binary-13,1,22,128,200,zones,5.977994,5.912295,-1.09901,"retime early phase with actual split guard, two orders averaged"
+binary-14,1,22,128,200,zones,5.102771,5.004947,-1.91708,"retime early phase with actual split guard, two orders averaged"
+binary-14p64,1,22,128,200,zones,5.462217,5.375136,-1.59424,"retime early phase with actual split guard, two orders averaged"
+binary-15,1,22,128,200,zones,6.128082,6.068755,-0.96812,"retime early phase with actual split guard, two orders averaged"
+binary-16,1,22,128,200,zones,5.791357,5.717066,-1.28279,"retime early phase with actual split guard, two orders averaged"
+binary-17,1,22,128,200,zones,4.087895,3.970763,-2.86534,"retime early phase with actual split guard, two orders averaged"
+binary-18,1,22,128,200,zones,5.141144,5.043818,-1.89308,"retime early phase with actual split guard, two orders averaged"
+binary-20,1,22,128,200,zones,4.683913,4.578264,-2.25557,"retime early phase with actual split guard, two orders averaged"
+binary-21,1,22,128,200,zones,4.269934,4.157567,-2.63159,"retime early phase with actual split guard, two orders averaged"
+single-11,1,22,128,200,zones,6.555407,6.518185,-0.56781,"retime early phase with actual split guard, two orders averaged"
+single-12,1,22,128,200,zones,6.498882,6.457112,-0.64273,"retime early phase with actual split guard, two orders averaged"
+single-14,1,22,128,200,zones,6.384184,6.336391,-0.74862,"retime early phase with actual split guard, two orders averaged"
+single-14p64,1,22,128,200,zones,6.499735,6.465941,-0.51993,"retime early phase with actual split guard, two orders averaged"
+single-15,1,22,128,200,zones,6.336155,6.285436,-0.80047,"retime early phase with actual split guard, two orders averaged"
+single-16,1,22,128,200,zones,6.42802,6.3849,-0.67081,"retime early phase with actual split guard, two orders averaged"
+single-17,1,22,128,200,zones,6.549726,6.518999,-0.46913,"retime early phase with actual split guard, two orders averaged"
+single-18,1,22,128,200,zones,6.655226,6.633333,-0.32896,"retime early phase with actual split guard, two orders averaged"
+single-19,1,22,128,200,zones,6.641626,6.619668,-0.33061,"retime early phase with actual split guard, two orders averaged"
+single-20,1,22,128,200,zones,6.433107,6.398699,-0.53486,"retime early phase with actual split guard, two orders averaged"
+single-21,1,22,128,200,zones,6.581795,6.552097,-0.45121,"retime early phase with actual split guard, two orders averaged"
+single,11,22,128,200,zones,6.527001,6.493801,-0.50866,"retime early phase with actual split guard, two orders averaged"
+binary,11,22,128,200,zones,5.107283,5.010556,-1.8939,"retime early phase with actual split guard, two orders averaged"
+grid,22,22,128,200,zones,5.776289,5.704317,-1.24599,"retime early phase with actual split guard, two orders averaged"
+binary-11,1,22,128,200,iterations,6.320364,6.26746,-0.83704,"retime early phase with actual split guard, two orders averaged"
+binary-12,1,22,128,200,iterations,6.371477,6.312393,-0.92732,"retime early phase with actual split guard, two orders averaged"
+binary-13,1,22,128,200,iterations,6.181833,6.114865,-1.0833,"retime early phase with actual split guard, two orders averaged"
+binary-14,1,22,128,200,iterations,5.279021,5.179251,-1.88993,"retime early phase with actual split guard, two orders averaged"
+binary-14p64,1,22,128,200,iterations,5.412058,5.315197,-1.78973,"retime early phase with actual split guard, two orders averaged"
+binary-15,1,22,128,200,iterations,6.366916,6.307699,-0.93007,"retime early phase with actual split guard, two orders averaged"
+binary-16,1,22,128,200,iterations,5.961445,5.884559,-1.28972,"retime early phase with actual split guard, two orders averaged"
+binary-17,1,22,128,200,iterations,4.239673,4.120318,-2.81519,"retime early phase with actual split guard, two orders averaged"
+binary-18,1,22,128,200,iterations,5.034414,4.927575,-2.12217,"retime early phase with actual split guard, two orders averaged"
+binary-20,1,22,128,200,iterations,4.465342,4.351054,-2.55945,"retime early phase with actual split guard, two orders averaged"
+binary-21,1,22,128,200,iterations,4.173137,4.055822,-2.81119,"retime early phase with actual split guard, two orders averaged"
+single-11,1,22,128,200,iterations,6.850737,6.819012,-0.46309,"retime early phase with actual split guard, two orders averaged"
+single-12,1,22,128,200,iterations,6.797811,6.760819,-0.54418,"retime early phase with actual split guard, two orders averaged"
+single-14,1,22,128,200,iterations,6.686169,6.642272,-0.65653,"retime early phase with actual split guard, two orders averaged"
+single-14p64,1,22,128,200,iterations,6.773131,6.741639,-0.46495,"retime early phase with actual split guard, two orders averaged"
+single-15,1,22,128,200,iterations,6.608517,6.560231,-0.73066,"retime early phase with actual split guard, two orders averaged"
+single-16,1,22,128,200,iterations,6.709791,6.670021,-0.59272,"retime early phase with actual split guard, two orders averaged"
+single-17,1,22,128,200,iterations,6.828535,6.800854,-0.40537,"retime early phase with actual split guard, two orders averaged"
+single-18,1,22,128,200,iterations,6.919841,6.900471,-0.27992,"retime early phase with actual split guard, two orders averaged"
+single-19,1,22,128,200,iterations,6.899479,6.879168,-0.29438,"retime early phase with actual split guard, two orders averaged"
+single-20,1,22,128,200,iterations,6.48222,6.437783,-0.68552,"retime early phase with actual split guard, two orders averaged"
+single-21,1,22,128,200,iterations,6.812446,6.783399,-0.42638,"retime early phase with actual split guard, two orders averaged"
+single,11,22,128,200,iterations,6.765412,6.733118,-0.47734,"retime early phase with actual split guard, two orders averaged"
+binary,11,22,128,200,iterations,5.122829,5.020103,-2.00526,"retime early phase with actual split guard, two orders averaged"
+grid,22,22,128,200,iterations,5.880577,5.80376,-1.30628,"retime early phase with actual split guard, two orders averaged"
+binary-11,1,22,128,200,models,6.77344,6.754269,-0.28303,"retime early phase with actual split guard, two orders averaged"
+binary-12,1,22,128,200,models,6.970098,6.950237,-0.28495,"retime early phase with actual split guard, two orders averaged"
+binary-13,1,22,128,200,models,6.890595,6.86887,-0.31528,"retime early phase with actual split guard, two orders averaged"
+binary-14,1,22,128,200,models,6.568752,6.527756,-0.62411,"retime early phase with actual split guard, two orders averaged"
+binary-14p64,1,22,128,200,models,6.717578,6.683722,-0.50399,"retime early phase with actual split guard, two orders averaged"
+binary-15,1,22,128,200,models,6.955603,6.936364,-0.2766,"retime early phase with actual split guard, two orders averaged"
+binary-16,1,22,128,200,models,6.852894,6.828008,-0.36315,"retime early phase with actual split guard, two orders averaged"
+binary-17,1,22,128,200,models,6.052014,5.98202,-1.15654,"retime early phase with actual split guard, two orders averaged"
+binary-18,1,22,128,200,models,6.578955,6.536561,-0.64439,"retime early phase with actual split guard, two orders averaged"
+binary-20,1,22,128,200,models,6.158457,6.102518,-0.90833,"retime early phase with actual split guard, two orders averaged"
+binary-21,1,22,128,200,models,5.757628,5.684773,-1.26536,"retime early phase with actual split guard, two orders averaged"
+single-11,1,22,128,200,models,7.090572,7.079134,-0.16131,"retime early phase with actual split guard, two orders averaged"
+single-12,1,22,128,200,models,7.107761,7.095795,-0.16835,"retime early phase with actual split guard, two orders averaged"
+single-14,1,22,128,200,models,7.095844,7.081956,-0.19572,"retime early phase with actual split guard, two orders averaged"
+single-14p64,1,22,128,200,models,6.973232,6.96383,-0.13483,"retime early phase with actual split guard, two orders averaged"
+single-15,1,22,128,200,models,7.090175,7.074972,-0.21442,"retime early phase with actual split guard, two orders averaged"
+single-16,1,22,128,200,models,7.060415,7.047931,-0.17682,"retime early phase with actual split guard, two orders averaged"
+single-17,1,22,128,200,models,6.989655,6.981101,-0.12238,"retime early phase with actual split guard, two orders averaged"
+single-18,1,22,128,200,models,6.968766,6.963187,-0.08006,"retime early phase with actual split guard, two orders averaged"
+single-19,1,22,128,200,models,6.950888,6.945118,-0.08301,"retime early phase with actual split guard, two orders averaged"
+single-20,1,22,128,200,models,6.870022,6.85873,-0.16437,"retime early phase with actual split guard, two orders averaged"
+single-21,1,22,128,200,models,7.006582,6.998205,-0.11956,"retime early phase with actual split guard, two orders averaged"
+single,11,22,128,200,models,6.995795,6.986362,-0.13484,"retime early phase with actual split guard, two orders averaged"
+binary,11,22,128,200,models,6.486417,6.443199,-0.66628,"retime early phase with actual split guard, two orders averaged"
+grid,22,22,128,200,models,6.753295,6.727055,-0.38855,"retime early phase with actual split guard, two orders averaged"
+binary-11,1,22,204,historical,zones,11.109101,11.06261,-0.41849,"retime early phase with actual split guard, two orders averaged"
+binary-12,1,22,204,historical,zones,11.556117,11.543982,-0.10501,"retime early phase with actual split guard, two orders averaged"
+binary-13,1,22,204,historical,zones,11.570163,11.55201,-0.15689,"retime early phase with actual split guard, two orders averaged"
+binary-14,1,22,204,historical,zones,11.041241,10.998138,-0.39038,"retime early phase with actual split guard, two orders averaged"
+binary-14p64,1,22,204,historical,zones,11.581183,11.563362,-0.15388,"retime early phase with actual split guard, two orders averaged"
+binary-15,1,22,204,historical,zones,11.769799,11.761339,-0.07188,"retime early phase with actual split guard, two orders averaged"
+binary-16,1,22,204,historical,zones,11.489706,11.466625,-0.20088,"retime early phase with actual split guard, two orders averaged"
+binary-17,1,22,204,historical,zones,11.675732,11.660156,-0.1334,"retime early phase with actual split guard, two orders averaged"
+binary-18,1,22,204,historical,zones,11.689526,11.675199,-0.12256,"retime early phase with actual split guard, two orders averaged"
+binary-20,1,22,204,historical,zones,11.554436,11.532542,-0.18949,"retime early phase with actual split guard, two orders averaged"
+binary-21,1,22,204,historical,zones,11.532232,11.509313,-0.19874,"retime early phase with actual split guard, two orders averaged"
+single-11,1,22,204,historical,zones,12.576597,12.563792,-0.10182,"retime early phase with actual split guard, two orders averaged"
+single-12,1,22,204,historical,zones,12.935855,12.925602,-0.07926,"retime early phase with actual split guard, two orders averaged"
+single-14,1,22,204,historical,zones,13.617004,13.613962,-0.02234,"retime early phase with actual split guard, two orders averaged"
+single-14p64,1,22,204,historical,zones,13.119358,13.110994,-0.06375,"retime early phase with actual split guard, two orders averaged"
+single-15,1,22,204,historical,zones,13.653536,13.65082,-0.01989,"retime early phase with actual split guard, two orders averaged"
+single-16,1,22,204,historical,zones,13.743315,13.741823,-0.01086,"retime early phase with actual split guard, two orders averaged"
+single-17,1,22,204,historical,zones,13.731468,13.729919,-0.01128,"retime early phase with actual split guard, two orders averaged"
+single-18,1,22,204,historical,zones,13.672114,13.670391,-0.0126,"retime early phase with actual split guard, two orders averaged"
+single-19,1,22,204,historical,zones,13.717729,13.716513,-0.00886,"retime early phase with actual split guard, two orders averaged"
+single-20,1,22,204,historical,zones,13.601919,13.598534,-0.02489,"retime early phase with actual split guard, two orders averaged"
+single-21,1,22,204,historical,zones,13.154763,13.146969,-0.05925,"retime early phase with actual split guard, two orders averaged"
+single,11,22,204,historical,zones,13.629777,13.627148,-0.01929,"retime early phase with actual split guard, two orders averaged"
+binary,11,22,204,historical,zones,11.581539,11.562197,-0.16701,"retime early phase with actual split guard, two orders averaged"
+grid,22,22,204,historical,zones,12.9575,12.948712,-0.06782,"retime early phase with actual split guard, two orders averaged"
+binary-11,1,22,204,historical,iterations,10.679667,10.641585,-0.35658,"retime early phase with actual split guard, two orders averaged"
+binary-12,1,22,204,historical,iterations,11.464412,11.453576,-0.09452,"retime early phase with actual split guard, two orders averaged"
+binary-13,1,22,204,historical,iterations,11.480118,11.46173,-0.16017,"retime early phase with actual split guard, two orders averaged"
+binary-14,1,22,204,historical,iterations,10.889227,10.846268,-0.39451,"retime early phase with actual split guard, two orders averaged"
+binary-14p64,1,22,204,historical,iterations,11.54876,11.526793,-0.19021,"retime early phase with actual split guard, two orders averaged"
+binary-15,1,22,204,historical,iterations,11.833993,11.8257,-0.07008,"retime early phase with actual split guard, two orders averaged"
+binary-16,1,22,204,historical,iterations,11.375681,11.351965,-0.20848,"retime early phase with actual split guard, two orders averaged"
+binary-17,1,22,204,historical,iterations,11.884697,11.869498,-0.12789,"retime early phase with actual split guard, two orders averaged"
+binary-18,1,22,204,historical,iterations,11.761428,11.74324,-0.15464,"retime early phase with actual split guard, two orders averaged"
+binary-20,1,22,204,historical,iterations,11.544919,11.515,-0.25915,"retime early phase with actual split guard, two orders averaged"
+binary-21,1,22,204,historical,iterations,11.595717,11.567043,-0.24728,"retime early phase with actual split guard, two orders averaged"
+single-11,1,22,204,historical,iterations,11.790605,11.780555,-0.08524,"retime early phase with actual split guard, two orders averaged"
+single-12,1,22,204,historical,iterations,12.088296,12.080018,-0.06848,"retime early phase with actual split guard, two orders averaged"
+single-14,1,22,204,historical,iterations,12.664396,12.661846,-0.02014,"retime early phase with actual split guard, two orders averaged"
+single-14p64,1,22,204,historical,iterations,12.23449,12.227107,-0.06035,"retime early phase with actual split guard, two orders averaged"
+single-15,1,22,204,historical,iterations,12.693168,12.690801,-0.01865,"retime early phase with actual split guard, two orders averaged"
+single-16,1,22,204,historical,iterations,12.770207,12.768939,-0.00993,"retime early phase with actual split guard, two orders averaged"
+single-17,1,22,204,historical,iterations,12.7597,12.758382,-0.01033,"retime early phase with actual split guard, two orders averaged"
+single-18,1,22,204,historical,iterations,12.707902,12.706447,-0.01145,"retime early phase with actual split guard, two orders averaged"
+single-19,1,22,204,historical,iterations,12.746413,12.745328,-0.00851,"retime early phase with actual split guard, two orders averaged"
+single-20,1,22,204,historical,iterations,12.618526,12.613977,-0.03605,"retime early phase with actual split guard, two orders averaged"
+single-21,1,22,204,historical,iterations,12.25382,12.246569,-0.05917,"retime early phase with actual split guard, two orders averaged"
+single,11,22,204,historical,iterations,12.66904,12.666601,-0.01925,"retime early phase with actual split guard, two orders averaged"
+binary,11,22,204,historical,iterations,11.624987,11.602777,-0.19105,"retime early phase with actual split guard, two orders averaged"
+grid,22,22,204,historical,iterations,12.320469,12.311022,-0.07668,"retime early phase with actual split guard, two orders averaged"
+binary-11,1,22,204,historical,models,11.930806,11.917893,-0.10823,"retime early phase with actual split guard, two orders averaged"
+binary-12,1,22,204,historical,models,11.835816,11.833208,-0.02203,"retime early phase with actual split guard, two orders averaged"
+binary-13,1,22,204,historical,models,11.903598,11.89973,-0.03249,"retime early phase with actual split guard, two orders averaged"
+binary-14,1,22,204,historical,models,11.786544,11.777145,-0.07974,"retime early phase with actual split guard, two orders averaged"
+binary-14p64,1,22,204,historical,models,11.887986,11.884486,-0.02944,"retime early phase with actual split guard, two orders averaged"
+binary-15,1,22,204,historical,models,11.931543,11.929907,-0.01371,"retime early phase with actual split guard, two orders averaged"
+binary-16,1,22,204,historical,models,11.903106,11.898322,-0.04019,"retime early phase with actual split guard, two orders averaged"
+binary-17,1,22,204,historical,models,11.920968,11.918513,-0.02059,"retime early phase with actual split guard, two orders averaged"
+binary-18,1,22,204,historical,models,11.918605,11.916,-0.02186,"retime early phase with actual split guard, two orders averaged"
+binary-20,1,22,204,historical,models,11.88763,11.88334,-0.03609,"retime early phase with actual split guard, two orders averaged"
+binary-21,1,22,204,historical,models,11.873315,11.868633,-0.03943,"retime early phase with actual split guard, two orders averaged"
+single-11,1,22,204,historical,models,13.102579,13.099625,-0.02255,"retime early phase with actual split guard, two orders averaged"
+single-12,1,22,204,historical,models,13.35238,13.350303,-0.01556,"retime early phase with actual split guard, two orders averaged"
+single-14,1,22,204,historical,models,13.740514,13.740011,-0.00366,"retime early phase with actual split guard, two orders averaged"
+single-14p64,1,22,204,historical,models,13.45167,13.450165,-0.01119,"retime early phase with actual split guard, two orders averaged"
+single-15,1,22,204,historical,models,13.761709,13.761267,-0.00321,"retime early phase with actual split guard, two orders averaged"
+single-16,1,22,204,historical,models,13.803564,13.803332,-0.00168,"retime early phase with actual split guard, two orders averaged"
+single-17,1,22,204,historical,models,13.795598,13.795358,-0.00174,"retime early phase with actual split guard, two orders averaged"
+single-18,1,22,204,historical,models,13.75968,13.759418,-0.0019,"retime early phase with actual split guard, two orders averaged"
+single-19,1,22,204,historical,models,13.783033,13.782846,-0.00136,"retime early phase with actual split guard, two orders averaged"
+single-20,1,22,204,historical,models,13.730928,13.730312,-0.00449,"retime early phase with actual split guard, two orders averaged"
+single-21,1,22,204,historical,models,13.472313,13.470845,-0.0109,"retime early phase with actual split guard, two orders averaged"
+single,11,22,204,historical,models,13.74533,13.744901,-0.00312,"retime early phase with actual split guard, two orders averaged"
+binary,11,22,204,historical,models,11.895623,11.891919,-0.03114,"retime early phase with actual split guard, two orders averaged"
+grid,22,22,204,historical,models,13.169538,13.167978,-0.01185,"retime early phase with actual split guard, two orders averaged"
+binary-11,1,22,204,1000,zones,11.10234,11.043179,-0.53287,"retime early phase with actual split guard, two orders averaged"
+binary-12,1,22,204,1000,zones,11.338803,11.279085,-0.52667,"retime early phase with actual split guard, two orders averaged"
+binary-13,1,22,204,1000,zones,11.14054,11.077823,-0.56296,"retime early phase with actual split guard, two orders averaged"
+binary-14,1,22,204,1000,zones,9.904085,9.794276,-1.10872,"retime early phase with actual split guard, two orders averaged"
+binary-14p64,1,22,204,1000,zones,10.45493,10.364092,-0.86885,"retime early phase with actual split guard, two orders averaged"
+binary-15,1,22,204,1000,zones,11.367478,11.311428,-0.49307,"retime early phase with actual split guard, two orders averaged"
+binary-16,1,22,204,1000,zones,10.910924,10.837479,-0.67313,"retime early phase with actual split guard, two orders averaged"
+binary-17,1,22,204,1000,zones,8.010065,7.850509,-1.99194,"retime early phase with actual split guard, two orders averaged"
+binary-18,1,22,204,1000,zones,9.981714,9.873035,-1.08878,"retime early phase with actual split guard, two orders averaged"
+binary-20,1,22,204,1000,zones,9.103124,8.97138,-1.44724,"retime early phase with actual split guard, two orders averaged"
+binary-21,1,22,204,1000,zones,8.260994,8.112113,-1.80222,"retime early phase with actual split guard, two orders averaged"
+single-11,1,22,204,1000,zones,12.02302,11.989896,-0.2755,"retime early phase with actual split guard, two orders averaged"
+single-12,1,22,204,1000,zones,12.000941,11.963594,-0.3112,"retime early phase with actual split guard, two orders averaged"
+single-14,1,22,204,1000,zones,11.887847,11.844493,-0.36469,"retime early phase with actual split guard, two orders averaged"
+single-14p64,1,22,204,1000,zones,11.850102,11.819718,-0.2564,"retime early phase with actual split guard, two orders averaged"
+single-15,1,22,204,1000,zones,11.847069,11.800455,-0.39346,"retime early phase with actual split guard, two orders averaged"
+single-16,1,22,204,1000,zones,11.909235,11.869635,-0.33252,"retime early phase with actual split guard, two orders averaged"
+single-17,1,22,204,1000,zones,11.934938,11.907012,-0.23399,"retime early phase with actual split guard, two orders averaged"
+single-18,1,22,204,1000,zones,12.017461,11.997587,-0.16538,"retime early phase with actual split guard, two orders averaged"
+single-19,1,22,204,1000,zones,11.97356,11.953789,-0.16512,"retime early phase with actual split guard, two orders averaged"
+single-20,1,22,204,1000,zones,11.727942,11.695882,-0.27336,"retime early phase with actual split guard, two orders averaged"
+single-21,1,22,204,1000,zones,11.985401,11.958491,-0.22452,"retime early phase with actual split guard, two orders averaged"
+single,11,22,204,1000,zones,11.922279,11.892117,-0.25299,"retime early phase with actual split guard, two orders averaged"
+binary,11,22,204,1000,zones,9.892417,9.781897,-1.11722,"retime early phase with actual split guard, two orders averaged"
+grid,22,22,204,1000,zones,10.932763,10.85884,-0.67616,"retime early phase with actual split guard, two orders averaged"
+binary-11,1,22,204,1000,iterations,10.651683,10.603814,-0.4494,"retime early phase with actual split guard, two orders averaged"
+binary-12,1,22,204,1000,iterations,10.810438,10.758918,-0.47658,"retime early phase with actual split guard, two orders averaged"
+binary-13,1,22,204,1000,iterations,10.567635,10.507845,-0.56578,"retime early phase with actual split guard, two orders averaged"
+binary-14,1,22,204,1000,iterations,9.412217,9.307982,-1.10744,"retime early phase with actual split guard, two orders averaged"
+binary-14p64,1,22,204,1000,iterations,9.620414,9.521816,-1.02488,"retime early phase with actual split guard, two orders averaged"
+binary-15,1,22,204,1000,iterations,10.789404,10.737592,-0.48021,"retime early phase with actual split guard, two orders averaged"
+binary-16,1,22,204,1000,iterations,10.301916,10.230771,-0.6906,"retime early phase with actual split guard, two orders averaged"
+binary-17,1,22,204,1000,iterations,7.715698,7.564781,-1.95597,"retime early phase with actual split guard, two orders averaged"
+binary-18,1,22,204,1000,iterations,9.086043,8.968854,-1.28977,"retime early phase with actual split guard, two orders averaged"
+binary-20,1,22,204,1000,iterations,8.008483,7.867648,-1.75857,"retime early phase with actual split guard, two orders averaged"
+binary-21,1,22,204,1000,iterations,7.431649,7.281626,-2.0187,"retime early phase with actual split guard, two orders averaged"
+single-11,1,22,204,1000,iterations,11.337659,11.311894,-0.22725,"retime early phase with actual split guard, two orders averaged"
+single-12,1,22,204,1000,iterations,11.295785,11.26575,-0.2659,"retime early phase with actual split guard, two orders averaged"
+single-14,1,22,204,1000,iterations,11.197271,11.16113,-0.32277,"retime early phase with actual split guard, two orders averaged"
+single-14p64,1,22,204,1000,iterations,11.177682,11.151552,-0.23377,"retime early phase with actual split guard, two orders averaged"
+single-15,1,22,204,1000,iterations,11.12001,11.079631,-0.36312,"retime early phase with actual split guard, two orders averaged"
+single-16,1,22,204,1000,iterations,11.201118,11.167801,-0.29744,"retime early phase with actual split guard, two orders averaged"
+single-17,1,22,204,1000,iterations,11.254869,11.23171,-0.20577,"retime early phase with actual split guard, two orders averaged"
+single-18,1,22,204,1000,iterations,11.330163,11.31389,-0.14363,"retime early phase with actual split guard, two orders averaged"
+single-19,1,22,204,1000,iterations,11.287781,11.270809,-0.15036,"retime early phase with actual split guard, two orders averaged"
+single-20,1,22,204,1000,iterations,10.847045,10.807284,-0.36656,"retime early phase with actual split guard, two orders averaged"
+single-21,1,22,204,1000,iterations,11.247619,11.223213,-0.21699,"retime early phase with actual split guard, two orders averaged"
+single,11,22,204,1000,iterations,11.198885,11.171719,-0.24258,"retime early phase with actual split guard, two orders averaged"
+binary,11,22,204,1000,iterations,9.163801,9.051366,-1.22695,"retime early phase with actual split guard, two orders averaged"
+grid,22,22,204,1000,iterations,10.194086,10.119563,-0.73104,"retime early phase with actual split guard, two orders averaged"
+binary-11,1,22,204,1000,models,12.125456,12.108557,-0.13937,"retime early phase with actual split guard, two orders averaged"
+binary-12,1,22,204,1000,models,12.426931,12.410703,-0.13059,"retime early phase with actual split guard, two orders averaged"
+binary-13,1,22,204,1000,models,12.213848,12.196494,-0.14208,"retime early phase with actual split guard, two orders averaged"
+binary-14,1,22,204,1000,models,11.873799,11.839277,-0.29074,"retime early phase with actual split guard, two orders averaged"
+binary-14p64,1,22,204,1000,models,12.002161,11.975002,-0.22628,"retime early phase with actual split guard, two orders averaged"
+binary-15,1,22,204,1000,models,12.326034,12.310679,-0.12457,"retime early phase with actual split guard, two orders averaged"
+binary-16,1,22,204,1000,models,12.190714,12.170676,-0.16437,"retime early phase with actual split guard, two orders averaged"
+binary-17,1,22,204,1000,models,11.374372,11.308248,-0.58134,"retime early phase with actual split guard, two orders averaged"
+binary-18,1,22,204,1000,models,11.869298,11.834408,-0.29395,"retime early phase with actual split guard, two orders averaged"
+binary-20,1,22,204,1000,models,11.36035,11.307693,-0.46352,"retime early phase with actual split guard, two orders averaged"
+binary-21,1,22,204,1000,models,10.801146,10.72819,-0.67545,"retime early phase with actual split guard, two orders averaged"
+single-11,1,22,204,1000,models,12.728941,12.719706,-0.07255,"retime early phase with actual split guard, two orders averaged"
+single-12,1,22,204,1000,models,12.772366,12.762831,-0.07465,"retime early phase with actual split guard, two orders averaged"
+single-14,1,22,204,1000,models,12.751027,12.740265,-0.0844,"retime early phase with actual split guard, two orders averaged"
+single-14p64,1,22,204,1000,models,12.432005,12.424399,-0.06118,"retime early phase with actual split guard, two orders averaged"
+single-15,1,22,204,1000,models,12.763273,12.751478,-0.09241,"retime early phase with actual split guard, two orders averaged"
+single-16,1,22,204,1000,models,12.688214,12.678278,-0.07831,"retime early phase with actual split guard, two orders averaged"
+single-17,1,22,204,1000,models,12.493209,12.486159,-0.05643,"retime early phase with actual split guard, two orders averaged"
+single-18,1,22,204,1000,models,12.430513,12.425751,-0.03831,"retime early phase with actual split guard, two orders averaged"
+single-19,1,22,204,1000,models,12.369852,12.36499,-0.03931,"retime early phase with actual split guard, two orders averaged"
+single-20,1,22,204,1000,models,12.279335,12.269742,-0.07812,"retime early phase with actual split guard, two orders averaged"
+single-21,1,22,204,1000,models,12.542067,12.535088,-0.05564,"retime early phase with actual split guard, two orders averaged"
+single,11,22,204,1000,models,12.518291,12.510523,-0.06205,"retime early phase with actual split guard, two orders averaged"
+binary,11,22,204,1000,models,11.792325,11.754557,-0.32028,"retime early phase with actual split guard, two orders averaged"
+grid,22,22,204,1000,models,12.180059,12.157826,-0.18254,"retime early phase with actual split guard, two orders averaged"
+binary-11,1,22,204,200,zones,11.099796,11.035879,-0.57584,"retime early phase with actual split guard, two orders averaged"
+binary-12,1,22,204,200,zones,11.300046,11.232077,-0.60149,"retime early phase with actual split guard, two orders averaged"
+binary-13,1,22,204,200,zones,11.054499,10.98332,-0.64389,"retime early phase with actual split guard, two orders averaged"
+binary-14,1,22,204,200,zones,9.671935,9.550639,-1.2541,"retime early phase with actual split guard, two orders averaged"
+binary-14p64,1,22,204,200,zones,10.251811,10.14963,-0.99671,"retime early phase with actual split guard, two orders averaged"
+binary-15,1,22,204,200,zones,11.304463,11.241302,-0.55873,"retime early phase with actual split guard, two orders averaged"
+binary-16,1,22,204,200,zones,10.791302,10.70819,-0.77018,"retime early phase with actual split guard, two orders averaged"
+binary-17,1,22,204,200,zones,7.650049,7.483985,-2.17076,"retime early phase with actual split guard, two orders averaged"
+binary-18,1,22,204,200,zones,9.722759,9.602813,-1.23366,"retime early phase with actual split guard, two orders averaged"
+binary-20,1,22,204,200,zones,8.913827,8.776282,-1.54305,"retime early phase with actual split guard, two orders averaged"
+binary-21,1,22,204,200,zones,8.046782,7.893458,-1.90541,"retime early phase with actual split guard, two orders averaged"
+single-11,1,22,204,200,zones,11.904562,11.867349,-0.31259,"retime early phase with actual split guard, two orders averaged"
+single-12,1,22,204,200,zones,11.815418,11.773225,-0.3571,"retime early phase with actual split guard, two orders averaged"
+single-14,1,22,204,200,zones,11.606506,11.557739,-0.42017,"retime early phase with actual split guard, two orders averaged"
+single-14p64,1,22,204,200,zones,11.683808,11.650908,-0.28159,"retime early phase with actual split guard, two orders averaged"
+single-15,1,22,204,200,zones,11.560281,11.507969,-0.45251,"retime early phase with actual split guard, two orders averaged"
+single-16,1,22,204,200,zones,11.680904,11.637403,-0.37241,"retime early phase with actual split guard, two orders averaged"
+single-17,1,22,204,200,zones,11.783167,11.753385,-0.25275,"retime early phase with actual split guard, two orders averaged"
+single-18,1,22,204,200,zones,11.922981,11.902226,-0.17408,"retime early phase with actual split guard, two orders averaged"
+single-19,1,22,204,200,zones,11.866714,11.845985,-0.17468,"retime early phase with actual split guard, two orders averaged"
+single-20,1,22,204,200,zones,11.606362,11.572768,-0.28944,"retime early phase with actual split guard, two orders averaged"
+single-21,1,22,204,200,zones,11.85431,11.825502,-0.24302,"retime early phase with actual split guard, two orders averaged"
+single,11,22,204,200,zones,11.770497,11.738039,-0.27576,"retime early phase with actual split guard, two orders averaged"
+binary,11,22,204,200,zones,9.697442,9.57786,-1.23313,"retime early phase with actual split guard, two orders averaged"
+grid,22,22,204,200,zones,10.766912,10.687072,-0.74153,"retime early phase with actual split guard, two orders averaged"
+binary-11,1,22,204,200,iterations,10.641303,10.589823,-0.48378,"retime early phase with actual split guard, two orders averaged"
+binary-12,1,22,204,200,iterations,10.693132,10.634876,-0.5448,"retime early phase with actual split guard, two orders averaged"
+binary-13,1,22,204,200,iterations,10.388291,10.321274,-0.64512,"retime early phase with actual split guard, two orders averaged"
+binary-14,1,22,204,200,iterations,9.114913,9.001002,-1.24972,"retime early phase with actual split guard, two orders averaged"
+binary-14p64,1,22,204,200,iterations,9.290765,9.182419,-1.16617,"retime early phase with actual split guard, two orders averaged"
+binary-15,1,22,204,200,iterations,10.626017,10.568204,-0.54407,"retime early phase with actual split guard, two orders averaged"
+binary-16,1,22,204,200,iterations,10.083005,10.003518,-0.78833,"retime early phase with actual split guard, two orders averaged"
+binary-17,1,22,204,200,iterations,7.295472,7.139602,-2.13653,"retime early phase with actual split guard, two orders averaged"
+binary-18,1,22,204,200,iterations,8.707935,8.581833,-1.44813,"retime early phase with actual split guard, two orders averaged"
+binary-20,1,22,204,200,iterations,7.767281,7.622872,-1.8592,"retime early phase with actual split guard, two orders averaged"
+binary-21,1,22,204,200,iterations,7.187327,7.034907,-2.12068,"retime early phase with actual split guard, two orders averaged"
+single-11,1,22,204,200,iterations,11.242501,11.213605,-0.25702,"retime early phase with actual split guard, two orders averaged"
+single-12,1,22,204,200,iterations,11.140677,11.106761,-0.30443,"retime early phase with actual split guard, two orders averaged"
+single-14,1,22,204,200,iterations,10.963615,10.922962,-0.3708,"retime early phase with actual split guard, two orders averaged"
+single-14p64,1,22,204,200,iterations,11.044989,11.016769,-0.2555,"retime early phase with actual split guard, two orders averaged"
+single-15,1,22,204,200,iterations,10.874837,10.829534,-0.41659,"retime early phase with actual split guard, two orders averaged"
+single-16,1,22,204,200,iterations,11.010629,10.974047,-0.33224,"retime early phase with actual split guard, two orders averaged"
+single-17,1,22,204,200,iterations,11.133281,11.108618,-0.22152,"retime early phase with actual split guard, two orders averaged"
+single-18,1,22,204,200,iterations,11.255214,11.23824,-0.15081,"retime early phase with actual split guard, two orders averaged"
+single-19,1,22,204,200,iterations,11.203342,11.185579,-0.15855,"retime early phase with actual split guard, two orders averaged"
+single-20,1,22,204,200,iterations,10.741049,10.699559,-0.38628,"retime early phase with actual split guard, two orders averaged"
+single-21,1,22,204,200,iterations,11.138884,11.112817,-0.23402,"retime early phase with actual split guard, two orders averaged"
+single,11,22,204,200,iterations,11.073718,11.044556,-0.26334,"retime early phase with actual split guard, two orders averaged"
+binary,11,22,204,200,iterations,8.896764,8.776943,-1.34679,"retime early phase with actual split guard, two orders averaged"
+grid,22,22,204,200,iterations,10.005422,9.925581,-0.79798,"retime early phase with actual split guard, two orders averaged"
+binary-11,1,22,204,200,models,12.199754,12.181303,-0.15124,"retime early phase with actual split guard, two orders averaged"
+binary-12,1,22,204,200,models,12.555201,12.535852,-0.15411,"retime early phase with actual split guard, two orders averaged"
+binary-13,1,22,204,200,models,12.292739,12.271853,-0.16991,"retime early phase with actual split guard, two orders averaged"
+binary-14,1,22,204,200,models,11.897915,11.856403,-0.3489,"retime early phase with actual split guard, two orders averaged"
+binary-14p64,1,22,204,200,models,12.031951,11.99856,-0.27752,"retime early phase with actual split guard, two orders averaged"
+binary-15,1,22,204,200,models,12.411957,12.393502,-0.14869,"retime early phase with actual split guard, two orders averaged"
+binary-16,1,22,204,200,models,12.266398,12.242233,-0.197,"retime early phase with actual split guard, two orders averaged"
+binary-17,1,22,204,200,models,11.264913,11.186861,-0.69288,"retime early phase with actual split guard, two orders averaged"
+binary-18,1,22,204,200,models,11.857132,11.814344,-0.36086,"retime early phase with actual split guard, two orders averaged"
+binary-20,1,22,204,200,models,11.288756,11.22991,-0.52128,"retime early phase with actual split guard, two orders averaged"
+binary-21,1,22,204,200,models,10.66189,10.58113,-0.75746,"retime early phase with actual split guard, two orders averaged"
+single-11,1,22,204,200,models,12.630019,12.619185,-0.08578,"retime early phase with actual split guard, two orders averaged"
+single-12,1,22,204,200,models,12.625511,12.614198,-0.0896,"retime early phase with actual split guard, two orders averaged"
+single-14,1,22,204,200,models,12.508059,12.495024,-0.10421,"retime early phase with actual split guard, two orders averaged"
+single-14p64,1,22,204,200,models,12.241731,12.233101,-0.0705,"retime early phase with actual split guard, two orders averaged"
+single-15,1,22,204,200,models,12.515516,12.501183,-0.11452,"retime early phase with actual split guard, two orders averaged"
+single-16,1,22,204,200,models,12.463717,12.452037,-0.09371,"retime early phase with actual split guard, two orders averaged"
+single-17,1,22,204,200,models,12.312813,12.304933,-0.064,"retime early phase with actual split guard, two orders averaged"
+single-18,1,22,204,200,models,12.310918,12.3058,-0.04157,"retime early phase with actual split guard, two orders averaged"
+single-19,1,22,204,200,models,12.23121,12.225947,-0.04303,"retime early phase with actual split guard, two orders averaged"
+single-20,1,22,204,200,models,12.124586,12.114164,-0.08596,"retime early phase with actual split guard, two orders averaged"
+single-21,1,22,204,200,models,12.396096,12.388328,-0.06266,"retime early phase with actual split guard, two orders averaged"
+single,11,22,204,200,models,12.349475,12.340739,-0.07074,"retime early phase with actual split guard, two orders averaged"
+binary,11,22,204,200,models,11.786832,11.742814,-0.37345,"retime early phase with actual split guard, two orders averaged"
+grid,22,22,204,200,models,12.090567,12.065144,-0.21027,"retime early phase with actual split guard, two orders averaged"
