@@ -828,6 +828,10 @@
 
 
       integer function do_burn(s, dt)
+#ifdef MESA_GPU_BURN
+         use stellar_gpu, only: burn_queue
+         use omp_lib, only: omp_get_wtime
+#endif
          use star_utils, only: start_time, update_time
          use net, only: get_screening_mode
          use chem_def
@@ -844,6 +848,10 @@
          real(dp) :: total, avg_epsnuc, min_T_for_const_density_solver
          logical :: trace, dbg, skip_burn
          logical, parameter :: burn_dbg = .false.
+#ifdef MESA_GPU_BURN
+         type(burn_queue) :: queue
+         integer :: slot, accepted, misses
+#endif
 
          include 'formats'
 
@@ -913,7 +921,14 @@
             stride = -1
             chunk = 1
          end if
+#ifdef MESA_GPU_BURN
+         call dispatch_burns(s,dt,screening_mode,kmin,skip_burn,min_T_for_const_density_solver,queue,k_bad)
+         accepted=0
+         misses=0
+!$OMP PARALLEL DO PRIVATE(k,op_err,num_iters,avg_epsnuc,slot) SCHEDULE(dynamic,chunk) REDUCTION(+:accepted,misses)
+#else
 !$OMP PARALLEL DO PRIVATE(k,op_err,num_iters,avg_epsnuc) SCHEDULE(dynamic,chunk)
+#endif
          do k = first, last, stride
 !$OMP ATOMIC READ
             op_err = k_bad
@@ -926,12 +941,38 @@
                s% burn_avg_epsnuc(k) = 0d0
                cycle
             end if
+#ifdef MESA_GPU_BURN
+            slot=0
+            if (allocated(queue% slot)) then
+               slot=queue% slot(k)
+               if (queue% done(k)) slot=-1
+            end if
+            op_err=-1
+            if (slot==-1) then
+               op_err=0
+               num_iters=s% burn_num_iters(k)
+               avg_epsnuc=s% burn_avg_epsnuc(k)
+            else if (slot>0) then
+               if (queue% results(1,slot)==0d0) then
+                  s% max_burn_correction(k)=0
+                  call burn1_zone(s,k,species,min_T_for_const_density_solver,skip_burn,screening_mode, &
+                     dt,num_iters,avg_epsnuc,burn_dbg,op_err,queue% packets(:,slot),queue% results(:,slot))
+                  if (op_err==0) accepted=accepted+1
+                  if (op_err/=0) misses=misses+1
+               end if
+            end if
+            ! A negative device status means that no new composition was committed.
+            if (op_err==-1) then
+#endif
             s% max_burn_correction(k) = 0d0
             op_err = 0
             call burn1_zone( &
                s, k, species, min_T_for_const_density_solver, skip_burn, &
                screening_mode, &
                dt, num_iters, avg_epsnuc, burn_dbg, op_err)
+#ifdef MESA_GPU_BURN
+            end if
+#endif
             if (op_err /= 0) then
 !$OMP ATOMIC WRITE
                k_bad = k
@@ -950,6 +991,13 @@
          end do
 !$OMP END PARALLEL DO
 
+#ifdef MESA_GPU_BURN
+         if (allocated(queue% slot) .and. s% doing_timing) then
+            write(*,'(a,10(1x,i0),5(1x,f11.6))') 'GPU_BATCH',s% model_number,queue% mode,queue% wave,queue% count, &
+               queue% launched,accepted,queue% cpu,queue% batches,misses,count(queue% results(1,:)>0d0), &
+               queue% startup,queue% prep,queue% run,queue% kernel,omp_get_wtime()-queue% t0
+         end if
+#endif
          s% need_to_setvars = .true.
 
          if (s% doing_timing) &
@@ -971,12 +1019,21 @@
 
 
       end function do_burn
+#ifdef MESA_GPU_BURN
+
+#include "dispatch.inc"
+#endif
 
 
       subroutine burn1_zone( &
             s, k, species, min_T_for_const_density_solver, skip_burn, &
             screening_mode, &
+#ifdef MESA_GPU_BURN
+            dt, num_iters_out, avg_epsnuc, dbg_in, ierr, gpu_input, gpu_output)
+         use stellar_gpu, only: gpu_finish
+#else
             dt, num_iters_out, avg_epsnuc, dbg_in, ierr)
+#endif
          use net_def, only: net_burn_options, net_other_net_derivs
          use rates_def, only: other_screening
          use net_lib, only: net_1_zone_burn_const_density, net_1_zone_burn, &
@@ -991,6 +1048,9 @@
          logical, intent(in) :: skip_burn, dbg_in
          real(dp), intent(out) :: avg_epsnuc
          integer, intent(out) :: num_iters_out, ierr
+#ifdef MESA_GPU_BURN
+         real(dp),optional,intent(in) :: gpu_input(:),gpu_output(:)
+#endif
 
          type(net_burn_options) :: opts
          integer :: attempt
@@ -1050,7 +1110,17 @@
 
          substep_start_time = 0d0
 
+#ifdef MESA_GPU_BURN
+         if (present(gpu_output)) then
+            call gpu_finish(s,k,dt,gpu_input,gpu_output,avg_epsnuc,ending_eps_neu_total,naccpt,ierr)
+            if (ierr/=0) then
+               ierr=-1
+               return
+            end if
+         else if (s% use_other_split_burn) then
+#else
          if (s% use_other_split_burn) then
+#endif
             log10Ts_f1 => log10Ts_ary
             log10Rhos_f1 => log10Rhos_ary
             etas_f1 => etas_ary
@@ -1156,6 +1226,11 @@
          if (ierr /= 0) then
             if (s% report_ierr) &
                write(*,2) 'net_1_zone_burn final call to do1_net failed', k
+#ifdef MESA_GPU_BURN
+            ! In this case the new X is already installed. Request a stellar
+            ! retry instead of integrating that zone twice.
+            if (present(gpu_output)) ierr=1
+#endif
             return
             call mesa_error(__FILE__,__LINE__,'burn1_zone')
          end if
