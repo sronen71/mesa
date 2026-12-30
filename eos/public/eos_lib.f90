@@ -146,6 +146,55 @@
       end subroutine eosDT_get
 
 
+      ! Return eta and its logarithmic derivatives for a burn. Only pure
+      ! Skye can skip the rest of the free energy calculation. Defer blends,
+      ! custom EOS hooks, diagnostics, and missing inputs to eosDT_get.
+      subroutine eosDT_get_eta(handle, species, chem_id, net_iso, xa, &
+            Rho, logRho, T, logT, eta, d_eta_dlnd, d_eta_dlnT, ierr)
+         use const_def, only: arg_not_provided
+         use eos_def
+         use chem_lib, only: basic_composition_info
+         use skye, only: get_skye_eta, get_skye_alfa, get_skye_alfa_simple
+         use utils_lib, only: is_bad
+         integer, intent(in) :: handle, species
+         integer, pointer :: chem_id(:), net_iso(:)
+         real(dp), intent(in) :: xa(:), Rho, logRho, T, logT
+         real(dp), intent(out) :: eta, d_eta_dlnd, d_eta_dlnT
+         integer, intent(out) :: ierr
+         type(EoS_General_Info), pointer :: rq
+         real(dp) :: X, Y, Z, abar, zbar, z2bar, z53bar, ye, mass_correction, sumx
+         real(dp) :: alfa, d_alfa_dlogT, d_alfa_dlogRho
+         real(dp), dimension(num_eos_basic_results) :: res, d_dlnd, d_dlnT
+         real(dp) :: d_dxa(num_eos_d_dxa_results,species)
+
+         call get_eos_ptr(handle, rq, ierr)
+         if (ierr /= 0) return
+         if (rq% use_Skye .and. .not. rq% use_CMS .and. .not. rq% use_other_eos_component .and. &
+               .not. rq% use_other_eos_results .and. .not. rq% dbg .and. .not. eos_test_partials .and. &
+               T > 0d0 .and. Rho > 0d0 .and. logRho /= arg_not_provided .and. logT /= arg_not_provided) then
+            call basic_composition_info(species, chem_id, xa, X, Y, Z, &
+               abar, zbar, z2bar, z53bar, ye, mass_correction, sumx)
+            if (rq% use_simple_Skye_blends) then
+               call get_skye_alfa_simple(rq, logRho, logT, Z, abar, zbar, alfa, d_alfa_dlogT, d_alfa_dlogRho, ierr)
+            else
+               call get_skye_alfa(rq, logRho, logT, Z, abar, zbar, alfa, d_alfa_dlogT, d_alfa_dlogRho, ierr)
+            end if
+            if (ierr == 0 .and. alfa == 0d0 .and. abar > 0d0 .and. zbar > 0d0) then
+               call get_skye_eta(T, Rho, abar, zbar, eta, d_eta_dlnd, d_eta_dlnT, ierr)
+               if (ierr == 0) then
+                  if (.not. any(is_bad([eta,d_eta_dlnd,d_eta_dlnT]))) return
+               end if
+            end if
+         end if
+         call eosDT_get(handle, species, chem_id, net_iso, xa, Rho, logRho, T, logT, &
+            res, d_dlnd, d_dlnT, d_dxa, ierr)
+         if (ierr /= 0) return
+         eta = res(i_eta)
+         d_eta_dlnd = d_dlnd(i_eta)
+         d_eta_dlnT = d_dlnT(i_eta)
+      end subroutine eosDT_get_eta
+
+
       subroutine eosDT_get_component( &
                handle, which_eos, &
                species, chem_id, net_iso, xa, &

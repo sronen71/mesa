@@ -29,9 +29,45 @@ module skye
 
 
       private
+      public :: get_skye_eta
       public :: Get_Skye_EOS_Results, Get_Skye_alfa, Get_Skye_alfa_simple, get_Skye_for_eosdt
 
       contains
+
+      ! Both the full EOS and the fixed-temperature burner use exactly this
+      ! electron table evaluation. The ion and Coulomb terms do not enter eta.
+      subroutine skye_electrons(temp, den, ytot1, zbar, F_ele, etaele, ierr)
+         use skye_ideal, only: compute_ideal_ele
+         type(auto_diff_real_2var_order3), intent(in) :: temp, den
+         real(dp), intent(in) :: ytot1, zbar
+         type(auto_diff_real_2var_order3), intent(out) :: F_ele, etaele
+         integer, intent(out) :: ierr
+         type(auto_diff_real_2var_order3) :: logtemp, logden
+         real(dp) :: ye
+         type(Helm_Table), pointer :: ht
+
+         ht => eos_ht
+         logtemp = log10(temp)
+         logden = log10(den)
+         ye = ytot1*zbar
+         call compute_ideal_ele(temp%val, den%val, ye*den%val, logtemp%val, logden%val, zbar, ytot1, ye, ht, &
+                                F_ele, etaele, ierr)
+      end subroutine skye_electrons
+
+      subroutine get_skye_eta(T, rho, abar, zbar, eta, d_dlnd, d_dlnT, ierr)
+         real(dp), intent(in) :: T, rho, abar, zbar
+         real(dp), intent(out) :: eta, d_dlnd, d_dlnT
+         integer, intent(out) :: ierr
+         type(auto_diff_real_2var_order3) :: temp, den, F_ele, etaele
+
+         temp = T
+         den = rho
+         call skye_electrons(temp, den, 1d0/abar, zbar, F_ele, etaele, ierr)
+         if (ierr /= 0) return
+         eta = etaele%val
+         d_dlnd = etaele%d1val2*rho
+         d_dlnT = etaele%d1val1*T
+      end subroutine get_skye_eta
 
       subroutine Get_Skye_alfa( &
             rq, logRho, logT, Z, abar, zbar, &
@@ -303,30 +339,23 @@ module skye
          real(dp), intent(out), dimension(nv, species) :: d_dxa
 
          integer :: relevant_species, lookup(species)
-         type(auto_diff_real_2var_order3) :: temp, logtemp, den, logden, din
+         type(auto_diff_real_2var_order3) :: temp, den
          real(dp) :: AZION(species), ACMI(species), A(species), select_xa(species), ya(species)
-         type (Helm_Table), pointer :: ht
-         real(dp) :: ytot1, ye, norm
+         real(dp) :: ytot1, norm
          type(auto_diff_real_2var_order3) :: etaele, xnefer, phase, latent_ddlnT, latent_ddlnRho
          type(auto_diff_real_2var_order3) :: F_ion_gas, F_rad, F_ideal_ion, F_coul
          type(auto_diff_real_2var_order3) :: F_ele
 
-         ht => eos_ht
 
          ierr = 0
 
          temp = temp_in
          temp%d1val1 = 1d0
-         logtemp = log10(temp)
 
          den = den_in
          den%d1val2 = 1d0
-         logden = log10(den)
 
-         ! HELM table lookup uses din rather than den
          ytot1 = 1.0d0 / abar
-         ye = ytot1 * zbar
-         din = ye*den
 
          F_rad = 0d0
          F_ion_gas = 0d0
@@ -375,8 +404,7 @@ module skye
 
          ! Ideal electron-positron thermodynamics (s, e, p)
          ! Derivatives are handled by HELM code, so we don't pass *in* any auto_diff types (just get them as return values).
-         call compute_ideal_ele(temp%val, den%val, din%val, logtemp%val, logden%val, zbar, ytot1, ye, ht, &
-                               F_ele, etaele, ierr)
+         call skye_electrons(temp, den, ytot1, zbar, F_ele, etaele, ierr)
 
          xnefer = compute_xne(den, ytot1, zbar)
 
