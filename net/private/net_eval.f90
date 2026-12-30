@@ -41,7 +41,7 @@
             dxdt, d_dxdt_dRho, d_dxdt_dT, d_dxdt_dx,  &
             screening_mode, &
             eps_nuc_categories, eps_neu_total, &
-            actual_Qs, actual_neuQs, from_weaklib, symbolic, ierr)
+            actual_Qs, actual_neuQs, from_weaklib, symbolic, ierr, refresh, compensated, fixed_T_midpoint)
          use net_initialize, only: &
             setup_net_info, set_ptrs_for_approx21
          use net_approx21, only: num_reactions_func => num_reactions
@@ -83,6 +83,10 @@
          real(dp), pointer, dimension(:) :: actual_Qs, actual_neuQs  ! ignore if null
          logical, pointer :: from_weaklib(:)  ! ignore if null
          logical, intent(in) :: symbolic
+         integer, optional, intent(in) :: refresh(2)
+         logical, optional, intent(in) :: compensated, fixed_T_midpoint
+         logical :: omit_pair_heat
+         logical :: try_pair_rhs, retry_in_quad
          integer, intent(out) :: ierr
 
          integer, parameter :: max_z_for_cache = 14
@@ -194,7 +198,14 @@
          end if
 
          if (dbg) write(*,*) 'call get_rates_with_screening'
-         call get_rates_with_screening(n, ierr)
+         try_pair_rhs = .false.
+         ! Only the intermediate fixed-temperature burn RHS can omit
+         ! heating from paired strong reactions. Other callers may need
+         ! the thermal source even when they do not request derivatives.
+         omit_pair_heat = .false.
+         if (present(fixed_T_midpoint)) omit_pair_heat = fixed_T_midpoint .and. just_dxdt .and. .not. symbolic
+         if (present(compensated)) try_pair_rhs = compensated .and. omit_pair_heat .and. present(refresh)
+         call get_rates_with_screening(n, ierr, refresh, try_pair_rhs)
          if (dbg) write(*,*) 'done get_rates_with_screening'
          if (ierr /= 0) then
             if (dbg) write(*,*) 'failed in get_rates_with_screening'
@@ -238,11 +249,18 @@
          end if   ! End of approx21
 
          if (dbg) write(*,*) 'call get_derivs'
-         call get_derivs(  &
-             n, n% dydt, eps_nuc_MeV(1:num_rvs), n% eta, n% ye, &
-             n% logT, n% temp, n% rho, n% abar, n% zbar,  &
-             num_reactions, n% rate_factors, &
-             symbolic, just_dxdt, ierr)
+         do
+            call get_derivs(  &
+               n, n% dydt, eps_nuc_MeV(1:num_rvs), n% eta, n% ye, &
+               n% logT, n% temp, n% rho, n% abar, n% zbar,  &
+               num_reactions, n% rate_factors, &
+               symbolic, just_dxdt, ierr, try_pair_rhs, retry_in_quad, omit_pair_heat)
+            if (ierr /= 0 .or. .not. retry_in_quad) exit
+            n% eps_nuc_categories = 0
+            n% eps_neu_total = 0
+            n% d_eps_nuc_dy = 0
+            try_pair_rhs = .false.
+         end do
          if (ierr /= 0) then
             if (dbg) write(*,*) 'failed in get_derivs'
             return
@@ -296,6 +314,16 @@
                n% rate_raw(g% net_reaction(irn14_to_c12))
             net_test_partials_dval_dx = 0d0
             write(*,*) 'net_test_partials'
+         end if
+
+         ! The burner supplies refresh and requests no partials on a midpoint
+         ! RHS call. Avoid copying an uncomputed species-by-species Jacobian.
+         if (just_dxdt .and. present(refresh)) then
+            dxdt = n% dxdt
+            eps_nuc = n% eps_nuc
+            eps_neu_total = n% eps_neu_total
+            eps_nuc_categories = n% eps_nuc_categories
+            return
          end if
 
          call unpack_for_export(n, eps_nuc, d_eps_nuc_dT, d_eps_nuc_dRho, d_eps_nuc_dx, &
@@ -552,36 +580,37 @@
       end subroutine get_Qs_rfe56ec
 
       subroutine store_partials(n)
-         use rates_def, only: i_rate, i_rate_dT, i_rate_dRho
+         use rates_def, only: i_rate_dT, i_rate_dRho
          type(net_info) :: n
-         type(net_general_info), pointer :: g => null()
-         integer :: i, j, ci
-         real(dp) :: Z_plus_N
-         include 'formats'
-         g => n%g
-         do i=1, g% num_isos
-            ci = g% chem_id(i)
-            Z_plus_N = dble(chem_isos% Z_plus_N(ci))
-            n% d_eps_nuc_dx(i) = Qconv*n% d_eps_nuc_dy(i)/Z_plus_N
-            n% dxdt(i) = Z_plus_N * n% dydt(i_rate, i)
-            n% d_dxdt_dRho(i) = Z_plus_N * n% dydt(i_rate_dRho, i)
-            n% d_dxdt_dT(i) = Z_plus_N*n% dydt(i_rate_dT, i)
-            do j=1, g% num_isos
-               n% d_dxdt_dx(i,j) = &
-                  n% d_dydt_dy(i,j)*Z_plus_N/chem_isos% Z_plus_N(g% chem_id(j))
+         integer :: i, j
+         real(dp) :: mass(n% g% num_isos)
+
+         do i=1, n% g% num_isos
+            mass(i) = dble(chem_isos% Z_plus_N(n% g% chem_id(i)))
+            n% d_eps_nuc_dx(i) = Qconv*n% d_eps_nuc_dy(i)/mass(i)
+            n% d_dxdt_dRho(i) = mass(i)*n% dydt(i_rate_dRho, i)
+            n% d_dxdt_dT(i) = mass(i)*n% dydt(i_rate_dT, i)
+         end do
+         ! Visit both Jacobians in storage order, retaining the order of arithmetic.
+         do j=1, n% g% num_isos
+            do i=1, n% g% num_isos
+               n% d_dxdt_dx(i,j) = n% d_dydt_dy(i,j)*mass(i)/mass(j)
             end do
          end do
-
       end subroutine store_partials
 
-      subroutine get_rates_with_screening(n, ierr)
+      subroutine get_rates_with_screening(n, ierr, refresh, values_only)
          use rates_def, only: reaction_inputs, nrattab
          use rates_lib, only: eval_using_rate_tables
          use net_approx21, only: num_reactions_func => num_reactions
          use net_screen
 
          type(net_info) :: n
-         type(net_general_info),pointer :: g=> null()
+         type(net_general_info), pointer :: g
+         integer, optional, intent(in) :: refresh(2)
+         logical, intent(in) :: values_only
+         integer :: lo, hi
+         real(dp), pointer :: interp(:)
 
          integer, intent(out) :: ierr
 
@@ -604,14 +633,25 @@
             end if
          end do
 
-         if (dbg) write(*,*) 'call eval_using_rate_tables'
-         call eval_using_rate_tables( &
-            g% num_reactions, g% reaction_id, g% rate_table, g% rattab_f1, nrattab,  &
-            n% ye, n% logT, n% temp, n% rho, n% rate_factors, g% ttab, g% logttab, &
-            n% rate_raw, n% rate_raw_dT, n% rate_raw_dRho, ierr)
-         if (ierr /= 0) then
-            if (dbg) write(*,*) 'ierr from eval_using_rate_tables'
-            return
+         ! The interpolation array has shape (4,nrattab,num_reactions).
+         ! A fixed-state burn may already have valid raw rates outside lo:hi.
+         lo = 1
+         hi = g% num_reactions
+         if (present(refresh)) then
+            lo = refresh(1)
+            hi = refresh(2)
+         end if
+         ierr = 0
+         if (lo <= hi) then
+            interp => g% rattab_f1(4*nrattab*(lo-1)+1:4*nrattab*hi)
+            call eval_using_rate_tables( &
+               hi-lo+1, g% reaction_id(lo:hi), g% rate_table(lo:hi,:), interp, nrattab, &
+               n% ye, n% logT, n% temp, n% rho, n% rate_factors(lo:hi), g% ttab, g% logttab, &
+               n% rate_raw(lo:hi), n% rate_raw_dT(lo:hi), n% rate_raw_dRho(lo:hi), ierr)
+            if (ierr /= 0) then
+               if (dbg) write(*,*) 'failed in eval_using_rate_tables'
+               return
+            end if
          end if
 
          if (g% doing_timing) then
@@ -630,7 +670,7 @@
             n% rate_raw, n% rate_raw_dT, n% rate_raw_dRho, &
             n% rate_screened, n% rate_screened_dT, n% rate_screened_dRho, &
             n% screening_mode, &
-            n% zbar, n% abar, n% z2bar, n% ye, ierr)
+            n% zbar, n% abar, n% z2bar, n% ye, ierr, values_only)
          if (dbg) write(*,*) 'done screen_net with init=.false.'
          if (ierr /= 0) return
          if (g% doing_approx21) then

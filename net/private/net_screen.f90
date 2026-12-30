@@ -36,13 +36,48 @@
          type (Net_Info) :: n
          integer, intent(out) :: ierr
          real(dp) :: y(num_chem_isos)
+         integer :: i, ir, a, b, z1, z2, max_z
+         integer, allocatable :: pair(:,:)
+
+         ! eval_screen_chugunov depends on the two charges and the local
+         ! plasma state, not the individual mass numbers. Only its pair
+         ! factors use this table. Never reuse a value across compositions.
+         associate (g => n% g)
+            if (allocated(g% screening_pair_index)) deallocate(g% screening_pair_index)
+            if (.not. g% doing_approx21) then
+               max_z = maxval(chem_isos% Z)
+               allocate(pair(0:max_z,0:max_z), g% screening_pair_index(g% num_reactions))
+               pair = 0
+               do i=1,g% num_reactions
+                  g% screening_pair_index(i) = i
+                  ir = g% reaction_id(i)
+                  if (ir <= 0) cycle
+                  a = reaction_screening_info(1,ir)
+                  b = reaction_screening_info(2,ir)
+                  if (reaction_screening_info(3,ir) > 0) then
+                     g% screening_pair_index(i) = -1
+                     cycle
+                  else if (b <= 0) then
+                     g% screening_pair_index(i) = 0
+                     cycle
+                  end if
+                  if (a <= 0) cycle
+                  z1 = min(chem_isos% Z(a),chem_isos% Z(b))
+                  z2 = max(chem_isos% Z(a),chem_isos% Z(b))
+                  if (z1 < 0) cycle
+                  if (pair(z1,z2) == 0) pair(z1,z2) = i
+                  g% screening_pair_index(i) = pair(z1,z2)
+               end do
+            end if
+         end associate
+
          y = 0
          call screen_net( &
             n% g, num_chem_isos, y, 1d0, 1d0, 0d0, 0d0, .true., &
             n% rate_raw, n% rate_raw_dT, n% rate_raw_dRho, &
             n% rate_screened, n% rate_screened_dT, n% rate_screened_dRho, &
             n% screening_mode,  &
-             0d0, 0d0, 0d0, 1d0, ierr)
+             0d0, 0d0, 0d0, 1d0, ierr, .false.)
       end subroutine make_screening_tables
 
 
@@ -51,7 +86,7 @@
             rate_raw, rate_raw_dT, rate_raw_dRho, &
             rate_screened, rate_screened_dT, rate_screened_dRho, &
             screening_mode, &
-            zbar, abar, z2bar, ye, ierr)
+            zbar, abar, z2bar, ye, ierr, values_only)
 
          use rates_def, only: Screen_Info, reaction_name
          use rates_lib, only: screen_set_context
@@ -63,13 +98,15 @@
          real(dp), intent(inout), dimension(:) :: &
             rate_raw, rate_raw_dT, rate_raw_dRho, &
             rate_screened, rate_screened_dT, rate_screened_dRho
-         logical, intent(in) :: init
+         logical, intent(in) :: init, values_only
          integer, intent(out) :: ierr
 
          type (Screen_Info) :: sc
+         real(dp) :: pair_factors(3,g% num_reactions)
+         logical :: share_pairs, evaluated(g% num_reactions)
          integer :: num_reactions, i, ir, j, op_err
          real(dp) :: Tfactor, dTfactordt
-         logical :: all_okay
+         logical :: midpoint
 
          include 'formats'
 
@@ -82,8 +119,33 @@
          end if
 
          num_reactions = g% num_reactions
+         share_pairs = .not. init .and. allocated(g% screening_pair_index) .and. screening_mode == chugunov_screening
 
+         if (share_pairs) evaluated = .false.
+         midpoint = share_pairs .and. values_only
+         if (midpoint) then
+            ! The private fixed-state RHS never exports partial derivatives.
+            ! Keep their storage defined for the composite rate routines.
+            rate_screened_dT = 0d0
+            rate_screened_dRho = 0d0
+         end if
          do i = 1, num_reactions
+            if (midpoint) then
+               j = g% screening_pair_index(i)
+               if (j == 0) then
+                  rate_screened(i) = rate_raw(i)
+                  cycle
+               else if (j > 0) then
+                  if (evaluated(j)) then
+                     rate_screened(i) = rate_raw(i)*pair_factors(1,j)
+                     cycle
+                  else if (rate_raw(i) == 0d0) then
+                     rate_screened(i) = 0d0
+                     cycle
+                  end if
+               end if
+               ! First active pair or triple. Evaluate the full expression.
+            end if
             ir = g% reaction_id(i)
             if (ir == 0) then
                write(*,*) 'g% reaction_id(i) == 0', i, num_reactions
@@ -102,6 +164,19 @@
                   return
                end if
             else if (reaction_screening_info(2,ir) > 0) then
+               if (share_pairs) then
+                  j = g% screening_pair_index(i)
+                  if (rate_raw(i) == 0d0 .and. rate_raw_dT(i) == 0d0 .and. rate_raw_dRho(i) == 0d0) then
+                     rate_screened(i) = 0d0
+                     rate_screened_dT(i) = 0d0
+                     rate_screened_dRho(i) = 0d0
+                     cycle
+                  end if
+                  if (evaluated(j)) then
+                     call set_rate_screening(i, pair_factors(1,j), pair_factors(2,j), pair_factors(3,j))
+                     cycle
+                  end if
+               end if
                call eval_screen_pair(  &
                   init, i, &
                   reaction_screening_info(1,ir),  &
@@ -240,6 +315,10 @@
                init, ir, jscr, sc, i1, a1, z1, i2, a2, z2, sc1a, sc1adt, sc1add, ierr)
             if (ierr /= 0) return
             if (init) return
+            if (share_pairs) then
+               pair_factors(:,g% screening_pair_index(i)) = [sc1a, sc1adt, sc1add]
+               evaluated(g% screening_pair_index(i)) = .true.
+            end if
             call set_rate_screening(i, sc1a, sc1adt, sc1add)
          end subroutine eval_screen_pair
 

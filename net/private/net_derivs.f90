@@ -30,10 +30,97 @@
 
       contains
 
+      ! Midpoint RHS only. The network sorts simple reversible captures
+      ! and exchanges first. Their forward and reverse terms are products
+      ! of two doubles. Retain both the product and sum roundoff, avoiding
+      ! a software real(qp) operation at every incidence of a reaction.
+      subroutine paired_rhs(n, dydt, first, uncertainty)
+         type(Net_Info), intent(inout) :: n
+         real(qp), intent(inout) :: dydt(:,:)
+         integer, intent(out) :: first
+         real(dp), intent(out) :: uncertainty(:)
+         real(dp) :: hi(size(uncertainty)), lo(size(uncertainty))
+         real(dp) :: fwd, rev, kf, kr, flux, tail, z, yf, yr, error
+         real(dp), parameter :: eps = epsilon(1d0)
+         integer :: k, ir, kind, a, b, c, d
+         integer, pointer :: iso(:)
+         interface
+            pure function fma(x,y,z) bind(C, name="fma")
+               use iso_c_binding, only: c_double
+               real(c_double), value :: x,y,z
+               real(c_double) :: fma
+            end function fma
+         end interface
+
+         iso => n% g% net_iso
+         hi = 0d0
+         lo = 0d0
+         uncertainty = 0d0
+         do first=1,n% g% num_reactions-1,2
+            kind = n% g% reaction_reaclib_kind(first)
+            select case (kind)
+            case (ng_kind, pg_kind, ag_kind, pn_kind, ap_kind, an_kind)
+               ir = n% g% reaction_id(first)
+            case default
+               exit
+            end select
+            a = iso(reaction_inputs(2,ir))
+            b = iso(reaction_inputs(4,ir))
+            c = iso(reaction_outputs(2,ir))
+            yf = n% y(a)*n% y(b)
+            yr = n% y(c)
+            d = 0
+            if (kind == pn_kind .or. kind == ap_kind .or. kind == an_kind) then
+               d = iso(reaction_outputs(4,ir))
+               yr = yr*n% y(d)
+            end if
+
+            kf = n% rate_screened(first)
+            kr = n% rate_screened(first+1)
+            fwd = yf*kf
+            rev = yr*kr
+            ! The private burn RHS returns no per-reaction diagnostics.
+            if (kf == 0d0 .and. kr == 0d0) cycle
+
+            ! TwoSum(fwd, -rev), plus the two product residuals via FMA.
+            flux = fwd-rev
+            z = flux-fwd
+            tail = (fwd-(flux-z)) + (-rev-z)
+            tail = tail + (fma(yf,kf,-fwd)-fma(yr,kr,-rev))
+            error = eps**2*(abs(fwd)+abs(rev)) + tiny(1d0)
+            call add(a,-flux,-tail,error)
+            call add(b,-flux,-tail,error)
+            call add(c,flux,tail,error)
+            if (d > 0) call add(d,flux,tail,error)
+         end do
+         do k=1,size(uncertainty)
+            dydt(i_rate,k) = real(hi(k),qp)+real(lo(k),qp)
+         end do
+
+         contains
+
+         subroutine add(j,xh,xl,weight)
+            integer, intent(in) :: j
+            real(dp), intent(in) :: xh, xl, weight
+            real(dp) :: s, r, low
+            s = hi(j)+xh
+            r = s-hi(j)
+            low = (hi(j)-(s-r))+(xh-r)
+            ! The leading sum is compensated. Track rounding in the low
+            ! parts, including accumulation of preceding corrections.
+            uncertainty(j) = uncertainty(j)+weight+eps*(abs(low)+abs(lo(j))+abs(xl))+eps**2*abs(s)
+            lo(j) = lo(j)+(low+xl)
+            hi(j) = s
+         end subroutine add
+
+      end subroutine paired_rhs
+
+
       subroutine get_derivs( &
             n, dydt, eps_nuc_MeV, eta, ye, logtemp, temp, den, abar, zbar, &
             num_reactions, rate_factors, &
-            symbolic, just_dydt, ierr)
+            symbolic, just_dydt, ierr, try_pair_rhs, retry_in_quad, omit_pair_heat)
+         use ieee_arithmetic, only: ieee_round_type, ieee_nearest, ieee_get_rounding_mode, ieee_is_finite, operator(==)
          type (Net_Info) :: n
          real(qp), intent(inout) :: dydt(:,:)
          real(qp), intent(out) :: eps_nuc_MeV(:)
@@ -43,6 +130,12 @@
          logical, intent(in) :: symbolic, just_dydt
          integer, intent(out) :: ierr
 
+         logical, intent(in) :: try_pair_rhs, omit_pair_heat
+         logical, intent(out) :: retry_in_quad
+         logical :: paired
+         type(ieee_round_type) :: rounding
+         real(dp) :: uncertainty(n% g% num_isos), upper, lower
+         real(qp) :: value, margin
          logical :: all_okay, show_derivs_dydt
          integer, pointer, dimension(:) :: &
             reaction_kind, reverse_id, itab, rtab, reaction_id
@@ -105,6 +198,8 @@
 
          ! Update special rates that depend on the composition
          do i=1,num_reactions
+            ! Only two reaction IDs have special handling below.
+            if (reaction_id(i) /= irn14ag_lite .and. reaction_id(i) /= ir_he4_he4_he4_to_c12) cycle
             call update_special_rates(n, dydt, eps_nuc_MeV, i, eta, ye, temp, den, abar, zbar, &
                      num_reactions, rate_factors, rtab, itab, &
                      deriv_flgs, symbolic, just_dydt, &
@@ -114,6 +209,18 @@
          old_eps_nuc_categories_val = 0
 
          i = 1
+         retry_in_quad = .false.
+         paired = .false.
+#ifndef __FAST_MATH__
+         if (try_pair_rhs .and. just_dydt .and. .not. symbolic .and. .not. checking_deriv_flags .and. &
+               .not. associated(net_other_net_derivs) .and. .not. g% use_3a_fl87) then
+            call ieee_get_rounding_mode(rounding)
+            if (rounding == ieee_nearest .and. all(dydt(i_rate,:) == 0)) then
+               call paired_rhs(n, dydt, i, uncertainty)
+               paired = i > 1
+            end if
+         end if
+#endif
          do while (i <= num_reactions)
 
             if (ierr /= 0) exit
@@ -153,10 +260,30 @@
             !   stop
             !end if
 
+            ! A paired strong reaction can be dormant in a cool zone.
+            if (.not. symbolic .and. .not. checking_deriv_flags .and. kind /= other_kind .and. i < num_reactions) then
+               if (n% rate_raw(i) == 0d0 .and. n% rate_raw(i+1) == 0d0 .and. &
+                  n% rate_screened(i) == 0d0 .and. n% rate_screened(i+1) == 0d0 .and. &
+                  n% rate_screened_dT(i) == 0d0 .and. n% rate_screened_dT(i+1) == 0d0 .and. &
+                  n% rate_screened_dRho(i) == 0d0 .and. n% rate_screened_dRho(i+1) == 0d0) then
+                  n% raw_rate(i:i+1) = 0d0
+                  n% screened_rate(i:i+1) = 0d0
+                  n% eps_nuc_rate(i:i+1) = 0d0
+                  n% eps_neu_rate(i:i+1) = 0d0
+                  i = i+2
+                  cycle
+               end if
+            end if
             eps_factor = 1d0
             !write(*,*) trim(reaction_name(ir)),kind
             select case(kind)
                case (other_kind)
+                  if (paired) then
+                     if (weak_rhs()) then
+                        i = i+1
+                        cycle
+                     end if
+                  end if
                   call get1_derivs( &
                      n, dydt, eps_nuc_MeV, i, eta, ye, temp, den, abar, zbar, &
                      num_reactions, rate_factors, rtab, itab, &
@@ -201,6 +328,27 @@
 
          end do
 
+         if (paired .and. ierr == 0) then
+            ! Test after the remaining reactions, including weak reactions.
+            ! Compare the two ends of a roundoff window in the units and
+            ! precision of dxdt. If rounding is ambiguous for any isotope,
+            ! replay the RHS in the original order and precision.
+            do i=1,g% num_isos
+               if (uncertainty(i) == 0d0) cycle
+               j = chem_isos% Z_plus_N(g% chem_id(i))
+               value = dydt(i_rate,i)*j
+               ! Allow for the product residuals, TwoSum and the low-part
+               ! additions. Equal infinities do not certify a rounded value.
+               margin = 16d0*uncertainty(i)*j
+               upper = real(value+margin,dp)
+               lower = real(value-margin,dp)
+               if (.not. ieee_is_finite(upper) .or. upper /= lower) then
+                  retry_in_quad = .true.
+                  return
+               end if
+            end do
+         end if
+
          if(associated(net_other_net_derivs)) then
             call net_other_net_derivs(n, dydt, eps_nuc_MeV, eta, ye, logtemp, temp, den, abar, zbar, &
                num_reactions, rate_factors, &
@@ -209,6 +357,42 @@
 
 
          contains
+
+         ! In a fixed-state midpoint evaluation only the composition rates,
+         ! energy categories and neutrino loss are used. A weaklib transition
+         ! A -> B has unit stoichiometry, no pair screening and no ambiguity
+         ! in the isotope indices if there is no separate proton species.
+         ! Keep the order, threshold and precision of do_in_out_neu. Use
+         ! the general evaluator for the Jacobian and every other reaction.
+         logical function weak_rhs()
+            integer :: a, b, w
+            real(dp) :: rate, flux, heat, loss
+
+            weak_rhs = .false.
+            if (itab(iprot) /= 0 .or. checkQs .or. show_dydt .or. show_eps_nuc .or. show_neuQs) return
+            w = g% weak_reaction_index(i)
+            if (w <= 0 .or. w > g% num_wk_reactions) return
+            if (g% weaklib_ids(w) <= 0) return
+            if (ir == irn14ag_lite .or. ir == ir_he4_he4_he4_to_c12) return
+            if (reaction_inputs(1,ir) /= 1 .or. reaction_outputs(1,ir) /= 1) return
+            if (reaction_inputs(3,ir) /= 0 .or. reaction_outputs(3,ir) /= 0) return
+            a = itab(reaction_inputs(2,ir))
+            b = itab(reaction_outputs(2,ir))
+            if (a <= 0 .or. b <= 0) return
+            if (chem_isos% Z_plus_N(g% chem_id(a)) /= chem_isos% Z_plus_N(g% chem_id(b))) return
+
+            weak_rhs = .true.
+            rate = n% lambda(w)
+            if (n% y(a) < r_min .or. rate < r_min) return
+            flux = n% y(a)*rate
+            dydt(i_rate,a) = dydt(i_rate,a)-flux
+            dydt(i_rate,b) = dydt(i_rate,b)+flux
+            heat = flux*(n% Q(w)-n% Qneu(w))
+            loss = flux*n% Qneu(w)
+            eps_nuc_MeV(i_rate) = eps_nuc_MeV(i_rate)+heat
+            n% eps_nuc_categories(icat_f) = n% eps_nuc_categories(icat_f)+heat
+            n% eps_neu_total = n% eps_neu_total+loss
+         end function weak_rhs
 
          subroutine get_general_1_to_1_derivs(i,ierr)  ! e.g., 2 c12 -> mg24, 3 he4 -> c12
             integer, intent(in) :: i
@@ -283,7 +467,7 @@
             n% screened_rate(i) = d_f * n% rate_screened(i) * avo
             n% screened_rate(r_i) = d_r * n% rate_screened(r_i) * avo
 
-            if (just_dydt) return
+            if (omit_pair_heat) return
 
             Q = n% reaction_Qs(ir)*eps_factor
             b_f = Q*b_f
@@ -299,6 +483,7 @@
             n% eps_nuc_rate(r_i) = b_r * Qconv
             n% eps_neu_rate(i) = 0d0
             n% eps_neu_rate(r_i) = 0d0
+            if (just_dydt) return
 
 
             rate = n% rate_screened_dT(i)
@@ -449,7 +634,7 @@
             n% screened_rate(i) = d_f * n% rate_screened(i) * avo
             n% screened_rate(r_i) = d_r * n% rate_screened(r_i) * avo
 
-            if (just_dydt) return
+            if (omit_pair_heat) return
 
             Q = n% reaction_Qs(ir)*eps_factor
             b_f = Q*b_f
@@ -465,6 +650,7 @@
             n% eps_nuc_rate(r_i) = b_r * Qconv
             n% eps_neu_rate(i) = 0d0
             n% eps_neu_rate(r_i) = 0d0
+            if (just_dydt) return
 
             rate = n% rate_screened_dT(i)
             b_f = d_f*rate
@@ -698,7 +884,7 @@
             n% screened_rate(i) = d_f * n% rate_screened(i) * avo
             n% screened_rate(r_i) = d_r * n% rate_screened(r_i) * avo
 
-            if (just_dydt) return
+            if (omit_pair_heat) return
 
             Q = n% reaction_Qs(ir)*eps_factor
             b_f = Q*b_f
@@ -714,6 +900,7 @@
             n% eps_nuc_rate(r_i) = b_r  * Qconv
             n% eps_neu_rate(i) = 0d0
             n% eps_neu_rate(r_i) = 0d0
+            if (just_dydt) return
 
             rate = n% rate_screened_dT(i)
             b_f = d_f*rate
@@ -846,7 +1033,7 @@
             n% screened_rate(i) = d_f * n% rate_screened(i) * avo
             n% screened_rate(r_i) = d_r * n% rate_screened(r_i) * avo
 
-            if (just_dydt) return
+            if (omit_pair_heat) return
 
             Q = n% reaction_Qs(ir)*eps_factor
             eps_nuc_MeV(i_rate) = eps_nuc_MeV(i_rate) + b*Q
@@ -859,6 +1046,7 @@
             n% eps_nuc_rate(r_i) = -b_r * Q  * Qconv
             n% eps_neu_rate(i) = 0d0
             n% eps_neu_rate(r_i) = 0d0
+            if (just_dydt) return
 
 
             rate = n% rate_screened_dT(i)
@@ -988,7 +1176,7 @@
             n% screened_rate(i) = d_f * n% rate_screened(i) * avo
             n% screened_rate(r_i) = d_r * n% rate_screened(r_i) * avo
 
-            if (just_dydt) return
+            if (omit_pair_heat) return
 
             Q = n% reaction_Qs(ir)*eps_factor
             eps_nuc_MeV(i_rate) = eps_nuc_MeV(i_rate) + b*Q
@@ -1001,6 +1189,7 @@
             n% eps_nuc_rate(r_i) = -b_r * Q  * Qconv
             n% eps_neu_rate(i) = 0d0
             n% eps_neu_rate(r_i) = 0d0
+            if (just_dydt) return
 
             rate = n% rate_screened_dT(i)
             b_f = d_f*rate

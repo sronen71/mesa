@@ -104,6 +104,9 @@
          ! the following is private info for the implementation
 
          ! tables for screen5
+         ! First reaction with the same pair of charges for Chugunov screening.
+         ! Zero denotes no screening, -1 denotes a three-body reaction.
+         integer, allocatable :: screening_pair_index(:)
          real(dp), allocatable :: zs13(:)  ! (num_reactions) ! zs13 = (z1+z2)**(1./3.)
          real(dp), allocatable :: zhat(:)  ! (num_reactions)
          real(dp), allocatable :: zhat2(:)  ! (num_reactions)
@@ -469,6 +472,7 @@
             if (allocated(g% reaction_max_Z_plus_N_for_max_Z)) then
                deallocate(g% reaction_max_Z_plus_N_for_max_Z)
             end if
+            if (allocated(g% screening_pair_index)) deallocate(g% screening_pair_index)
             if (allocated(g% zs13)) then
                deallocate(g% zs13)
             end if
