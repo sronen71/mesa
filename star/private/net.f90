@@ -33,8 +33,41 @@
       public :: get_screening_mode
       public :: default_set_rate_factors
       public :: default_set_op_mono_factors
+      public :: can_reuse_split_rates
+      integer, parameter, public :: split_key_size = 16
 
       contains
+
+      logical function can_reuse_split_rates(s)
+         type(star_info), pointer :: s
+         can_reuse_split_rates = .false.
+         if (.not. (s% op_split_burn .and. s% op_split_burn_fast)) return
+         if (s% use_other_net_get .or. s% use_other_net_derivs .or. s% use_other_screening .or. &
+               s% use_other_split_burn .or. s% use_other_rate_get .or. s% use_other_before_struct_burn_mix .or. &
+               s% solver_test_net_partials .or. s% solver_test_partials_k > 0 .or. s% RSP_flag .or. &
+               s% doing_relax .or. s% nonlocal_NiCo_kap_gamma > 0 .or. s% do_element_diffusion .or. &
+               s% do_conv_premix .or. s% do_phase_separation) return
+         if (s% eps_nuc_factor /= 1d0 .or. s% dxdt_nuc_factor /= 1d0 .or. s% weak_rate_factor /= 1d0 .or. &
+               s% reaction_neuQs_factor /= 1d0) return
+         if (.not. associated(s% rate_factors)) return
+         can_reuse_split_rates = all(s% rate_factors == 1d0)
+      end function can_reuse_split_rates
+
+      subroutine split_key(s,k,key)
+         use eos_def, only: i_eta
+         type(star_info), pointer :: s
+         integer, intent(in) :: k
+         real(dp), intent(out) :: key(:)
+         ! Exact arguments of net_get, including EOS derivatives. The global
+         ! factors, network and screening prescription stay fixed in this
+         ! interval. Store the input only. Rates and Jacobians already reside
+         ! in star_info, so no per-zone copy of a dense block is necessary.
+         key(1:split_key_size) = [s% lnT(k), s% lnd(k), s% T(k), s% rho(k), s% abar(k), s% zbar(k), &
+            s% z2bar(k), s% ye(k), s% eta(k), s% d_eos_dlnT(i_eta,k), s% d_eos_dlnd(i_eta,k), &
+            s% max_abar_for_burning, s% max_logT_for_net, s% max_abs_eps_nuc, real(s% net_handle,dp), &
+            real(s% screening_mode_value,dp)]
+         key(split_key_size+1:) = s% xa(:s% species,k)
+      end subroutine split_key
 
       subroutine do_net(s, nzlo, nzhi, ierr)
          use star_utils, only: start_time, update_time
@@ -50,7 +83,8 @@
          integer(i8) :: time0
          real(dp) :: total
          logical, parameter :: only_dlnT = .false.
-         logical :: okay, check_op_split_burn
+         logical :: okay, check_op_split_burn, track, reuse
+         real(dp) :: key(split_key_size+s% species)
 
          include 'formats'
 
@@ -92,6 +126,25 @@
          end if
 
          check_op_split_burn = s% op_split_burn
+         track = associated(s% split_net_inputs)
+         if (track) then
+            if (nzlo /= 1 .or. nzhi /= s% nz .or. nzlo == nzhi .or. &
+                  nzhi > size(s% split_net_inputs,2) .or. size(key) /= size(s% split_net_inputs,1) .or. &
+                  s% solver_iter /= 0 .or. .not. can_reuse_split_rates(s)) then
+               track = .false.
+               nullify(s% split_net_inputs)
+            end if
+         end if
+         ! Resolve the (lazily initialized) screening id before building keys.
+         if (track) then
+            k = get_screening_mode(s,ierr)
+            if (ierr /= 0) then
+               s% split_net_nz = 0
+               return
+            end if
+         end if
+         reuse = track .and. s% split_net_nz == s% nz
+         s% split_net_nz = 0
 
          if (nzlo == nzhi) then
             call do1_net(s, nzlo, s% species, &
@@ -103,10 +156,18 @@
          if (s% doing_timing) call start_time(s, time0, total)
          if (use_omp) then
             okay = .true.
-!$OMP PARALLEL DO PRIVATE(k,op_err) SCHEDULE(dynamic,2)
+!$OMP PARALLEL DO PRIVATE(k,op_err,key) SCHEDULE(dynamic,2)
             do k = nzlo, nzhi
                if (.not. okay) cycle
                op_err = 0
+               if (track) then
+                  if (s% doing_struct_burn_mix .and. s% T_start(k) >= s% op_split_burn_min_T) cycle
+                  call split_key(s,k,key)
+                  if (reuse) then
+                     if (all(key == s% split_net_inputs(:,k))) cycle
+                  end if
+                  s% split_net_inputs(:,k) = key
+               end if
                call do1_net(s, k, s% species, &
                   s% num_reactions, &
                   check_op_split_burn, op_err)
@@ -114,6 +175,7 @@
             end do
 !$OMP END PARALLEL DO
             if (.not. okay) ierr = -1
+            if (track .and. okay .and. .not. s% doing_struct_burn_mix) s% split_net_nz = s% nz
          else
             do k = nzlo, nzhi
                call do1_net(s, k, s% species, &

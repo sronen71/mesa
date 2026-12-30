@@ -49,6 +49,9 @@
          logical :: use_mass_corrections
 
          real(dp) :: op_split_burn_min_T_for_variable_T_solver
+         logical :: op_split_burn_precheck
+         logical :: op_split_burn_fast
+         logical :: op_split_burn_conservative
 
       ! WD phase separation
 

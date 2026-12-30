@@ -405,6 +405,7 @@
     hydro_mtx_max_allowed_logRho, report_min_rcond_from_DGESXV, &
     hydro_mtx_min_allowed_logT, hydro_mtx_min_allowed_logRho, use_DGESVX_in_bcyclic, use_equilibration_in_DGESVX, &
     op_split_burn, op_split_burn_min_T, op_split_burn_eps, op_split_burn_odescal, &
+    op_split_burn_precheck, op_split_burn_fast, op_split_burn_conservative, &
     op_split_burn_min_T_for_variable_T_solver, solver_test_partials_show_dx_var_name, &
     tiny_corr_coeff_limit, scale_correction_norm, corr_param_factor, &
     scale_max_correction, ignore_min_corr_coeff_for_scale_max_correction, &
@@ -1963,6 +1964,9 @@ s% gradT_excess_max_log_tau_full_off = gradT_excess_max_log_tau_full_off
  s% op_split_burn_eps = op_split_burn_eps
  s% op_split_burn_odescal = op_split_burn_odescal
  s% op_split_burn_min_T_for_variable_T_solver = op_split_burn_min_T_for_variable_T_solver
+ s% op_split_burn_precheck = op_split_burn_precheck
+ s% op_split_burn_fast = op_split_burn_fast
+ s% op_split_burn_conservative = op_split_burn_conservative
 
  s% tiny_corr_coeff_limit = tiny_corr_coeff_limit
  s% scale_correction_norm = scale_correction_norm
@@ -3656,6 +3660,9 @@ s% gradT_excess_max_log_tau_full_off = gradT_excess_max_log_tau_full_off
  op_split_burn_eps = s% op_split_burn_eps
  op_split_burn_odescal = s% op_split_burn_odescal
  op_split_burn_min_T_for_variable_T_solver = s% op_split_burn_min_T_for_variable_T_solver
+ op_split_burn_precheck = s% op_split_burn_precheck
+ op_split_burn_fast = s% op_split_burn_fast
+ op_split_burn_conservative = s% op_split_burn_conservative
 
  tiny_corr_coeff_limit = s% tiny_corr_coeff_limit
  scale_correction_norm = s% scale_correction_norm

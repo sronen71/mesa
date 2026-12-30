@@ -435,7 +435,12 @@
             end if
          end if
 
-         call reset_epsnuc_vectors(s)
+         ! Keep the resident derivatives until do_net has compared all
+         ! inputs. Uncached starts, retries and new meshes use a fresh reset.
+         if (.not. first_try .or. s% split_net_nz /= s% nz .or. .not. associated(s% split_net_inputs)) then
+            call reset_epsnuc_vectors(s)
+            s% split_net_nz = 0
+         end if
 
          call set_current_to_old(s)
          do_step_part1 = prepare_for_new_try(s)

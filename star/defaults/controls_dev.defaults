@@ -196,6 +196,42 @@
 
     op_split_burn_min_T_for_variable_T_solver = 1d99
 
+      ! op_split_burn_precheck
+      ! ~~~~~~~~~~~~~~~~~~~~~~
+      !
+      ! After a split burn, check the predicted central abundances against
+      ! the existing hard limits before solving for the structure. Requires
+      ! a fully split connected core with fixed diffusion coefficients.
+      ! Can only request a retry. Keep all normal endpoint tests enabled.
+      !
+      ! ::
+
+    op_split_burn_precheck = .false.
+
+      ! op_split_burn_fast
+      ! ~~~~~~~~~~~~~~~~~~
+      ! op_split_burn_conservative
+      ! ~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      ! Experimental options for the built-in fixed-temperature split burn
+      ! with non-approx21 networks. The fast option shares the initial RHS
+      ! and Jacobian evaluation, reuses composition-independent raw rates,
+      ! requests only the needed EOS quantities and uses LAPACK on large nets.
+      ! During preparation, the standard single-star driver may reuse
+      ! resident rates and derivatives for exactly unchanged network inputs.
+      ! It uses compensated summation for paired reaction fluxes in internal
+      ! midpoint evaluations, with a quadruple-precision retry when needed.
+      ! The conservative option estimates an initial substep from the local
+      ! RHS and Jacobian and checks the extrapolation tail. The standard
+      ! and fast burners both check closed-burn mass conservation, count
+      ! all accepted steps and evaluate neutrino losses at the endpoint.
+      ! Neither option enables operator splitting or changes the network.
+      !
+      ! ::
+
+    op_split_burn_fast = .false.
+    op_split_burn_conservative = .false.
+
 
 ! TDC
 ! ===

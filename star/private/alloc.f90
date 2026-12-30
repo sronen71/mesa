@@ -473,6 +473,9 @@
          include 'formats'
 
          ierr = 0
+         ! Replacing resident rates/derivatives invalidates the input keys
+         ! even when the mesh still has the same number of cells.
+         if (action_in /= do_check_size) s% split_net_nz = 0
          null_str = ''  ! avoid bogus compiler warnings 'array subscript 1 is above array bounds'
 
 

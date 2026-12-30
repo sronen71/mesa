@@ -540,6 +540,8 @@
       ! when it returns successfully (i.e, with value = keep_going), the data
       ! describing the new model can be found in the variables defined in star_def.
       integer function star_evolve_step(id, first_try)
+         use init, only: null_other_new_generation
+         use net, only: can_reuse_split_rates, split_key_size
          ! returns either keep_going, redo, retry, or terminate
          use star_def, only: terminate, keep_going
          use star_utils, only: start_time, update_time
@@ -551,14 +553,26 @@
          integer :: ierr
          integer(i8) :: time0
          real(dp) :: total
+         real(dp), allocatable, target :: net_inputs(:,:)
          star_evolve_step = terminate
          ierr = 0
          call star_ptr(id, s, ierr)
          if (ierr /= 0) return
          if (s% doing_timing) call start_time(s, time0, total)
+         ! State computed during preparation can be used again when starting
+         ! the attempt and for unaffected zones after the split burn. Never
+         ! carry a key across an accepted step, retry or restart.
+         s% split_net_nz = 0
+         if (associated(s% xa) .and. can_reuse_split_rates(s) .and. &
+               associated(s% other_new_generation, null_other_new_generation)) then
+            allocate(net_inputs(split_key_size + s% species, size(s% xa,2)), stat=ierr)
+            if (ierr == 0) s% split_net_inputs => net_inputs
+         end if
          star_evolve_step = star_evolve_step_part1(id, first_try)
          if (star_evolve_step == keep_going) &
             star_evolve_step = star_evolve_step_part2(id, first_try)
+         nullify(s% split_net_inputs)
+         s% split_net_nz = 0
          if (s% doing_timing) call update_time(s, time0, total, s% time_evolve_step)
       end function star_evolve_step
 

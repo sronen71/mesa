@@ -1010,6 +1010,9 @@
          ! ublk(i,j,k) = dequ(i,k)/dx(j,k+1)
 
          real(dp), pointer, dimension(:) :: AF1=>null() ! for factored jacobian
+         ! Borrowed only during one call of star_evolve_step, before Newton.
+         real(dp), pointer :: split_net_inputs(:,:) => null()
+         integer :: split_net_nz = 0
 
          real(dp), pointer :: solver_dx(:,:)=>null(), solver_dx1(:)=>null()
          integer :: solver_iter, solver_adjust_iter

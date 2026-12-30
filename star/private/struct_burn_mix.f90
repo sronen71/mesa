@@ -26,12 +26,13 @@
       implicit none
 
       private
-      public :: do_struct_burn_mix
+      public :: do_struct_burn_mix, do_burn
 
       contains
 
       integer function do_struct_burn_mix(s, skip_global_corr_coeff_limit)
          use mix_info, only: get_convection_sigmas
+         use timestep, only: precheck_split_limits
          use rates_def, only: num_rvs
          use hydro_vars, only: set_vars_if_needed
          use star_utils, only: start_time, update_time
@@ -107,6 +108,9 @@
             if (do_struct_burn_mix /= keep_going) return
             do_struct_burn_mix = retry
             call set_vars_if_needed(s, s% dt, 'after do_burn', ierr)
+            ! No reuse across Newton updates, including a redo of the wind.
+            nullify(s% split_net_inputs)
+            s% split_net_nz = 0
             if (ierr /= 0) return
             do k=1,s% nz
                total = total + s% energy(k)*s% dm(k)
@@ -131,6 +135,15 @@
             end if
          else
             s% sig(1:s% nz) = 0
+         end if
+
+         if (s% op_split_burn_precheck) then
+            if (precheck_split_limits(s,dt)) then
+               do_struct_burn_mix = retry
+               s% doing_struct_burn_mix = .false.
+               if (s% doing_timing) call update_time(s, time0, timing_before, s% time_struct_burn_mix)
+               return
+            end if
          end if
 
          do_chem = (s% do_burn .or. s% do_mix)
@@ -826,7 +839,7 @@
          integer :: &
             k_bad, ierr, nz, op_err, &
             k, num_iters, species, &
-            screening_mode, kmin
+            screening_mode, kmin, first, last, stride, chunk
          integer(i8) :: time0
          real(dp) :: total, avg_epsnuc, min_T_for_const_density_solver
          logical :: trace, dbg, skip_burn
@@ -888,8 +901,20 @@
 
          if (s% doing_timing) call start_time(s, time0, total)
 
-!$OMP PARALLEL DO PRIVATE(k,op_err,num_iters,avg_epsnuc) SCHEDULE(dynamic,2)
-         do k = kmin, nz
+         ! Start with the typically expensive central zones to reduce the
+         ! wait for the last worker. Each burn uses only its own cell.
+         first = kmin
+         last = nz
+         stride = 1
+         chunk = 2
+         if (s% op_split_burn_fast) then
+            first = nz
+            last = kmin
+            stride = -1
+            chunk = 1
+         end if
+!$OMP PARALLEL DO PRIVATE(k,op_err,num_iters,avg_epsnuc) SCHEDULE(dynamic,chunk)
+         do k = first, last, stride
 !$OMP ATOMIC READ
             op_err = k_bad
             if (op_err /= 0) cycle
@@ -952,6 +977,8 @@
             s, k, species, min_T_for_const_density_solver, skip_burn, &
             screening_mode, &
             dt, num_iters_out, avg_epsnuc, dbg_in, ierr)
+         use net_def, only: net_burn_options, net_other_net_derivs
+         use rates_def, only: other_screening
          use net_lib, only: net_1_zone_burn_const_density, net_1_zone_burn, &
             show_net_reactions_and_info
          use rates_def, only: std_reaction_Qs, std_reaction_neuQs
@@ -965,6 +992,8 @@
          real(dp), intent(out) :: avg_epsnuc
          integer, intent(out) :: num_iters_out, ierr
 
+         type(net_burn_options) :: opts
+         integer :: attempt
          real(dp), target :: xa_start_ary(species)
          real(dp), pointer :: xa_start(:)
 
@@ -1079,18 +1108,33 @@
             log10Ts_f1(1) = s% lnT(k)/ln10
             log10Rhos_f1(1) = s% lnd(k)/ln10
             etas_f1(1) = s% eta(k)
-            call net_1_zone_burn( &
-               s% net_handle, s% eos_handle, species, s% num_reactions, 0d0, dt, xa_start, &
-               num_times, times, log10Ts_f1, log10Rhos_f1, etas_f1, dxdt_source_term, &
-               s% rate_factors, s% weak_rate_factor, &
-               std_reaction_Qs, std_reaction_neuQs, &
-               screening_mode,  &
-               stptry, max_steps, eps, odescal, &
-               use_pivoting, trace, burn_dbg, burn_finish_substep, &
-               s% xa(1:species,k), &
-               s% eps_nuc_categories(:,k), &
-               avg_epsnuc, ending_eps_neu_total, &
-               nfcn, njac, ntry, naccpt, nrejct, ierr)
+            opts% conservative = s% op_split_burn_conservative .and. .not. s% net_rq% doing_approx21 .and. &
+               .not. associated(net_other_net_derivs) .and. screening_mode /= other_screening
+            opts% combined_derivs = s% op_split_burn_fast
+            opts% eta_only = s% op_split_burn_fast
+            opts% cache_rates = s% op_split_burn_fast
+            opts% compensated = s% op_split_burn_fast
+            opts% use_lapack = s% op_split_burn_fast .and. species >= 64
+            do attempt = 1, 2
+               call net_1_zone_burn( &
+                  s% net_handle, s% eos_handle, species, s% num_reactions, 0d0, dt, xa_start, &
+                  num_times, times, log10Ts_f1, log10Rhos_f1, etas_f1, dxdt_source_term, &
+                  s% rate_factors, s% weak_rate_factor, &
+                  std_reaction_Qs, std_reaction_neuQs, &
+                  screening_mode,  &
+                  stptry, max_steps, eps, odescal, &
+                  use_pivoting, trace, burn_dbg, burn_finish_substep, &
+                  s% xa(1:species,k), &
+                  s% eps_nuc_categories(:,k), &
+                  avg_epsnuc, ending_eps_neu_total, &
+                  nfcn, njac, ntry, naccpt, nrejct, ierr, options=opts)
+               if (ierr == 0 .or. attempt == 2) exit
+               if (.not. s% op_split_burn_fast .and. .not. opts% conservative) exit
+               ! Retry from the original composition with the legacy first
+               ! step and LU. Never turn off the extra conservation tests.
+               opts = net_burn_options(conservative=opts% conservative, use_original_start=.true.)
+               s% xa(:,k) = xa_start
+            end do
             if (ierr /= 0) then
                if (s% report_ierr) write(*,2) 'net_1_zone_burn failed', k
                return
@@ -1103,6 +1147,8 @@
          s% eps_nuc_rate(:,k) = 0d0
          s% eps_neu_rate(:,k) = 0d0
 
+         ! netint includes accepted retries in naccpt. Rejected trials are
+         ! reported separately and do not advance stellar time.
          num_iters_out = naccpt
 
          ! make extra call to get eps_nuc_categories

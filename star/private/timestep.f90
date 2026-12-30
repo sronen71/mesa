@@ -27,7 +27,7 @@
       implicit none
 
       private
-      public :: timestep_controller
+      public :: timestep_controller, precheck_split_limits
       public :: check_change
       public :: check_integer_limit
 
@@ -90,6 +90,75 @@
       end function timestep_controller
 
 
+      logical function skip_hard_limits(s)
+         type(star_info), pointer :: s
+         skip_hard_limits = .not. s% never_skip_hard_limits .and. &
+            (s% timestep_hold >= s% model_number .or. &
+             (s% relax_hard_limits_after_retry .and. s% model_number_for_last_retry == s% model_number))
+      end function skip_hard_limits
+
+      logical function precheck_split_limits(s, dt)
+         use split_mixing, only: mixed_center
+         type(star_info), pointer :: s
+         real(dp), intent(in) :: dt
+         integer, parameter :: reasons(6) = [Tlim_XH_cntr, Tlim_XHe_cntr, Tlim_XC_cntr, &
+            Tlim_XNe_cntr, Tlim_XO_cntr, Tlim_XSi_cntr]
+         character(3), parameter :: names(6) = [character(3) :: 'XH','XHe','XC','XNe','XO','XSi']
+         integer :: ids(6), n, lo, j, iz
+         real(dp) :: hard(6), predicted, change, margin, ratio, excess
+         logical :: drop(6), valid
+
+         precheck_split_limits = .false.
+         if (.not. s% op_split_burn .or. .not. s% do_burn) return
+         if (s% doing_first_model_of_run .or. skip_hard_limits(s)) return
+         if (s% use_other_split_burn .or. s% use_other_timestep_limit .or. &
+             s% use_other_before_struct_burn_mix .or. s% use_other_after_struct_burn_mix .or. &
+             s% doing_relax .or. s% do_element_diffusion .or. s% do_conv_premix .or. &
+             s% do_phase_separation .or. s% force_timestep > 0) return
+         n = s% nz
+         if (n < 1 .or. .not. associated(s% xa_old)) return
+         if (size(s% xa_old,2) < n) return
+         hard = [s% delta_XH_cntr_hard_limit, s% delta_XHe_cntr_hard_limit, s% delta_XC_cntr_hard_limit, &
+                 s% delta_XNe_cntr_hard_limit, s% delta_XO_cntr_hard_limit, s% delta_XSi_cntr_hard_limit]
+         if (all(hard <= 0)) return
+
+         ! set_dxdt_mix uses fixed interface flux coefficients throughout
+         ! Newton. An unsplit neighbor could supply an unknown nuclear term.
+         lo = n
+         do while (lo > 1)
+            if (s% sig(lo) == 0) exit
+            lo = lo-1
+         end do
+         if (any(s% T_start(lo:n) < s% op_split_burn_min_T)) return
+         ids = [ih1, ihe4, ic12, ine20, io16, isi28]
+         drop = [s% delta_XH_drop_only, s% delta_XHe_drop_only, s% delta_XC_drop_only, &
+                 s% delta_XNe_drop_only, s% delta_XO_drop_only, s% delta_XSi_drop_only]
+         ! The ordinary endpoint tests always run on a successful step.
+         ! Leave borderline decisions to them, including roundoff from
+         ! elimination and the final abundance normalization.
+         margin = max(sqrt(epsilon(1d0)), (n-lo+1)*epsilon(1d0))
+         do j=1,size(ids)
+            if (hard(j) <= 0) cycle
+            iz = s% net_iso(ids(j))
+            if (iz <= 0) cycle
+            call mixed_center(dt, s% sig(lo:n), s% dm(lo:n), s% xa(iz,lo:n), predicted, valid)
+            if (.not. valid) cycle
+            change = predicted - s% xa_old(iz,n)
+            if (drop(j) .and. change >= 0) cycle
+            if (abs(change) <= hard(j)*s% time_delta_coeff + margin) cycle
+            ratio = 0
+            if (check_change(s, change, 0d0, hard(j), n, 'delta_'//trim(names(j))//'_cntr', &
+                             .false., ratio, excess) /= retry) cycle
+            s% retry_message = trim(s% retry_message)//' (split precheck)'
+            s% result_reason = timestep_limits
+            s% why_Tlim = reasons(j)
+            s% dt_why_retry_count(reasons(j)) = s% dt_why_retry_count(reasons(j)) + 1
+            precheck_split_limits = .true.
+            return
+         end do
+      end function precheck_split_limits
+
+
       integer function do_timestep_limits(s, dt)
          use rates_def, only: i_rate
          type (star_info), pointer :: s
@@ -104,13 +173,7 @@
 
          include 'formats'
 
-         if (s% never_skip_hard_limits) then
-            skip_hard_limit = .false.
-         else
-            skip_hard_limit = (s% timestep_hold >= s% model_number) .or. &
-               (s% relax_hard_limits_after_retry .and. &
-                s% model_number_for_last_retry == s% model_number)
-         end if
+         skip_hard_limit = skip_hard_limits(s)
 
          nz = s% nz
 

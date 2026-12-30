@@ -39,7 +39,7 @@
       public :: doing_restart
       public :: load_restart_photo
       public :: load_saved_model
-      public :: do_garbage_collection
+      public :: do_garbage_collection, null_other_new_generation
 
       integer, parameter :: do_create_pre_ms_model = 0
       integer, parameter :: do_load_zams_model = 1
